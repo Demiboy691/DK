@@ -1,8 +1,13 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
+  fetchOrderStatus,
+  submitOrderToAws,
+  submitQuoteToAws,
+  uploadArtworkToS3,
+} from './lib/awsApi';
+import {
   FaArrowRight,
   FaBell,
-  FaBolt,
   FaBoxOpen,
   FaBriefcase,
   FaBuilding,
@@ -10,7 +15,6 @@ import {
   FaCartShopping,
   FaCheck,
   FaChevronDown,
-  FaCircleCheck,
   FaCloudArrowUp,
   FaCopy,
   FaCreditCard,
@@ -24,26 +28,23 @@ import {
   FaLocationDot,
   FaMagnifyingGlass,
   FaMinus,
-  FaPaintbrush,
   FaPalette,
   FaPhone,
   FaPlus,
   FaPrint,
   FaRegHeart,
   FaRotateRight,
-  FaShieldHalved,
   FaShirt,
   FaSliders,
-  FaStar,
   FaTag,
   FaTruckFast,
   FaUser,
-  FaWandMagicSparkles,
   FaWhatsapp,
   FaXmark,
 } from 'react-icons/fa6';
 
-const brand = "Dee’s KraftPrint Hub";
+const brand = "Dee's KraftPrint Hub";
+const CURRENT_YEAR = 2026;
 
 const productImages = {
   tshirt: '/assets/product-tshirt.jpg',
@@ -56,10 +57,10 @@ const productImages = {
 const colorSwatches = {
   White: '#ffffff',
   Black: '#111827',
-  Navy: '#07142d',
-  Orange: '#ff5a14',
-  Blue: '#2563eb',
-  'Full color': 'linear-gradient(135deg, #ff5a14, #eab308, #2563eb)',
+  Navy: '#0a1931',
+  Red: '#ff1600',
+  Blue: '#0026ff',
+  'Full color': 'linear-gradient(135deg, #0026ff, #ff1600, #eab308)',
   'Black and gold': 'linear-gradient(135deg, #111827 55%, #d4af37 55%)',
   Minimal: '#e2e8f0',
   'Matte black': '#1e293b',
@@ -69,194 +70,178 @@ const colorSwatches = {
 const products = [
   {
     id: 'round-neck-tshirt',
-    name: 'Round Neck T-shirt',
+    name: 'Round Neck T-Shirt',
     category: 'Apparel',
-    subcategory: 'Custom T-shirts',
+    subcategory: '180–220gsm Combed Cotton',
     price: 4500,
     image: productImages.tshirt,
-    badge: 'Best Seller',
     tags: ['shirt', 'tshirt', 'fashion', 'campaign'],
     sizes: ['S', 'M', 'L', 'XL', 'XXL'],
-    colors: ['White', 'Black', 'Navy', 'Orange'],
+    colors: ['White', 'Black', 'Navy', 'Blue', 'Red'],
     materials: ['180GSM Cotton', '220GSM Heavy Cotton', 'Dry Fit'],
     finishes: ['DTF Full Color', 'Screen Print', 'Embroidery'],
     positions: ['Front Center', 'Left Chest', 'Back Large', 'Front + Back'],
-    estimate: '2-4 business days',
+    estimate: '2–4 business days',
   },
   {
     id: 'corporate-mug',
-    name: 'Corporate Ceramic Mug',
+    name: 'Ceramic Branded Mug',
     category: 'Promotional Items',
-    subcategory: 'Mugs & Drinkware',
+    subcategory: '11oz / 15oz Sublimation',
     price: 3200,
     image: productImages.mug,
-    badge: 'Fast Dispatch',
     tags: ['mug', 'magic mug', 'photo mug', 'sublimation mug'],
     sizes: ['11oz', '15oz'],
     colors: ['White', 'Black', 'Blue'],
     materials: ['Grade-A Ceramic', 'Magic Heat-Reveal Ceramic'],
     finishes: ['Full Wrap Sublimation', 'UV Gloss'],
     positions: ['Front', 'Wraparound', 'Two-Sided'],
-    estimate: '1-3 business days',
+    estimate: '1–3 business days',
   },
   {
     id: 'business-cards',
     name: 'Matte Business Cards',
     category: 'Business Essentials',
-    subcategory: 'Pack of 100 Cards',
+    subcategory: 'Pack of 100 · 350gsm–600gsm',
     price: 12000,
     image: productImages.cards,
-    badge: 'Premium Finish',
     tags: ['business cards', 'cards', 'complimentary cards'],
     sizes: ['Standard (3.5×2")', 'Square (2.5×2.5")', 'Folded'],
     colors: ['Full color', 'Black and gold', 'Minimal'],
     materials: ['350gsm Matte', '450gsm Soft Touch', '600gsm Duplex'],
     finishes: ['Matte Lamination', 'Spot UV', 'Gold Foil'],
     positions: ['Double-Sided', 'Single-Sided'],
-    estimate: '2-3 business days',
+    estimate: '2–3 business days',
   },
   {
     id: 'roll-up-banner',
-    name: 'Executive Roll-up Banner',
+    name: 'Roll-Up Banner & Stand',
     category: 'Signage',
-    subcategory: 'Large Format Display',
+    subcategory: 'Aluminum Base + Padded Bag',
     price: 45000,
     image: productImages.banner,
-    badge: 'Event Ready',
     tags: ['banner', 'roll up', 'poster', 'large format'],
     sizes: ['2×5ft', '3×6ft', '4×6ft'],
     colors: ['Full color'],
     materials: ['PVC Flex', 'Anti-Curl Greyback', 'Outdoor Vinyl'],
     finishes: ['Matte Anti-Glare', 'High Gloss'],
     positions: ['Full Face'],
-    estimate: '2-5 business days',
+    estimate: '2–5 business days',
   },
   {
     id: 'laptop-branding',
-    name: 'Laptop Branding Kit',
+    name: 'Laptop Skin & Sticker Kit',
     category: 'Branding',
-    subcategory: 'Precision Vinyl Wraps',
+    subcategory: 'Laminated Die-Cut Vinyl',
     price: 8500,
     image: productImages.laptop,
-    badge: 'Startup Favorite',
     tags: ['laptop', 'stickers', 'vinyl', 'branding'],
     sizes: ['13 inch', '14 inch', '15 inch', 'Custom'],
     colors: ['Full color', 'Matte black', 'Transparent'],
     materials: ['3M Cast Vinyl', 'Matte Lamination', 'Gloss Lamination'],
     finishes: ['Die-Cut Contour', 'Full Lid Wrap'],
     positions: ['Top Lid', 'Lid + Palm Rest'],
-    estimate: '2-4 business days',
+    estimate: '2–4 business days',
   },
   {
     id: 'id-lanyard',
-    name: 'ID Cards & Lanyards',
+    name: 'PVC ID Cards & Lanyards',
     category: 'Office Branding',
-    subcategory: 'Staff & Event Access',
+    subcategory: 'Double-Sided CR80 + Satin Strap',
     price: 2500,
     image: productImages.cards,
-    badge: 'Bulk Ready',
     tags: ['id cards', 'lanyards', 'schools', 'staff'],
     sizes: ['Portrait', 'Landscape'],
     colors: ['Full color'],
     materials: ['CR80 PVC Card', 'Satin Branded Lanyard', 'Metal Clip'],
     finishes: ['Double-Sided Print', 'QR / Barcode Variable'],
     positions: ['Front + Back'],
-    estimate: '3-5 business days',
+    estimate: '3–5 business days',
   },
 ];
 
 const categories = [
-  { name: 'Apparel', count: '18+ items', items: 'T-shirts, polos, hoodies, jerseys, caps', image: productImages.tshirt, icon: <FaShirt /> },
-  { name: 'Promotional Items', count: '24+ items', items: 'Mugs, pens, gift boxes, keyholders, souvenirs', image: productImages.mug, icon: <FaGift /> },
-  { name: 'Business Essentials', count: '15+ items', items: 'Cards, flyers, brochures, letterheads', image: productImages.cards, icon: <FaBriefcase /> },
-  { name: 'Signage', count: '12+ items', items: 'Flex banners, roll-up banners, posters', image: productImages.banner, icon: <FaLayerGroup /> },
-  { name: 'Office Branding', count: '14+ items', items: 'ID cards, lanyards, notebooks, stationery', image: productImages.cards, icon: <FaIdCard /> },
-  { name: 'Branding', count: '20+ items', items: 'Labels, stickers, packaging, vinyl wraps', image: productImages.laptop, icon: <FaPalette /> },
-];
-
-const trustedBrands = [
-  'KoraPay',
-  'Verve Studio',
-  'Lagos Tech Hub',
-  'Zenith Events',
-  'Aether Logistics',
-  'Crestline Homes',
-  'Nova Microfinance',
-  'Urban Roast NG',
+  { name: 'Apparel', items: 'T-shirts, polos, hoodies, caps', image: productImages.tshirt, icon: <FaShirt /> },
+  { name: 'Promotional Items', items: 'Mugs, pens, gift boxes, flasks', image: productImages.mug, icon: <FaGift /> },
+  { name: 'Business Essentials', items: 'Business cards, flyers, brochures', image: productImages.cards, icon: <FaBriefcase /> },
+  { name: 'Signage', items: 'Roll-up banners, flex, backdrops', image: productImages.banner, icon: <FaLayerGroup /> },
+  { name: 'Office Branding', items: 'ID cards, lanyards, notebooks', image: productImages.cards, icon: <FaIdCard /> },
+  { name: 'Branding', items: 'Stickers, labels, vinyl wraps', image: productImages.laptop, icon: <FaPalette /> },
 ];
 
 const processSteps = [
-  { step: '01', title: 'Choose Product', desc: 'Pick your item, size, paper or fabric grade, and finishing.' },
-  { step: '02', title: 'Upload Artwork', desc: 'Drop your AI, PDF, SVG, or PNG file—or request our studio team.' },
-  { step: '03', title: 'Approve Proof', desc: 'Review a crisp digital mockup before a single sheet goes to press.' },
-  { step: '04', title: 'Precision Print', desc: 'Calibrated offset, DTF, and large-format production in Lagos.' },
-  { step: '05', title: 'Fast Delivery', desc: 'Tracked dispatch across Lagos and all 36 states nationwide.' },
+  { step: '01', title: 'Select Specs', desc: 'Choose your product, dimensions, stock weight, and quantity.' },
+  { step: '02', title: 'Send Artwork', desc: 'Upload print-ready PDF, AI, or PNG files—or request layout help.' },
+  { step: '03', title: 'Proof Approval', desc: 'We send a digital proof for sign-off before anything goes to press.' },
+  { step: '04', title: 'In-House Print', desc: 'Produced on calibrated offset, DTF, and large-format presses.' },
+  { step: '05', title: 'Pickup or Dispatch', desc: 'Collect from Lekki Phase 1 or schedule tracked delivery.' },
 ];
 
-const testimonials = [
+const industries = [
   {
-    quote: 'Our 500-unit onboarding boxes and embroidered polos arrived 24 hours ahead of schedule. The color accuracy matched our brand guide.',
-    author: 'Tunde Adeyemi',
-    role: 'Head of Operations, KoraPay',
+    name: 'Corporate & Startups',
+    items: 'Staff ID cards, welcome boxes, matte business cards, branded polos, and presentation folders.',
   },
   {
-    quote: 'The live customizer and instant quote saved our agency days of back-and-forth emails. Easily the cleanest print experience in Nigeria.',
-    author: 'Chidinma Okafor',
-    role: 'Creative Director, Verve Studio',
+    name: 'Events & Conferences',
+    items: 'Roll-up banners, stage backdrops, lanyards, wrist-bands, and attendee tote bags.',
   },
   {
-    quote: 'From Spot UV business cards to 12 roll-up banners for our Lekki summit, the finishing quality felt truly international.',
-    author: 'Ibrahim Musa',
-    role: 'Events Lead, Lagos Tech Hub',
+    name: 'Retail & Food Brands',
+    items: 'Waterproof product labels, die-cut stickers, takeaway packaging sleeves, and menus.',
+  },
+  {
+    name: 'Schools & Churches',
+    items: 'Bulk event T-shirts, notebooks, certificates, directional signage, and souvenirs.',
   },
 ];
 
 const faqs = [
   {
-    q: 'What artwork file formats do you accept?',
-    a: 'We accept AI, EPS, PDF, PSD, SVG, and high-resolution PNG or JPEG files (300 DPI recommended). If you only have a rough logo or idea, our in-house designers can prepare print-ready artwork for you.',
+    q: 'What file formats should I upload for printing?',
+    a: 'Vector PDF, AI, EPS, or 300 DPI PNG/PSD files give the sharpest results. If you only have a logo or rough sketch, our studio team can format it for press.',
   },
   {
     q: 'How do bulk discounts work?',
-    a: 'Discounts apply automatically in the live customizer and Instant Quote calculator: 8% off for 50–99 units, 15% off for 100–249 units, and 22% off for 250+ units.',
+    a: 'Pricing adjusts automatically by volume: 8% off for 50–99 units, 15% off for 100–249 units, and 22% off for 250+ units.',
   },
   {
-    q: 'How fast is delivery within Lagos and outside Lagos?',
-    a: 'Standard production takes 2–4 business days. Express 24-hour turnaround is available for select Lagos orders placed before 12:00 PM. Nationwide delivery takes 2–5 business days via tracked courier.',
+    q: 'Where are you located and how does delivery work?',
+    a: 'Our print studio is in Lekki Phase 1, Lagos. You can pick up completed jobs directly or request dispatch riders within Lagos and courier delivery to other states.',
   },
   {
-    q: 'Can I see a proof before production starts?',
-    a: 'Yes. Every custom order receives a digital proof for your approval before we begin printing, ensuring zero surprises on layout, spelling, or sizing.',
+    q: 'Do I see a proof before you print?',
+    a: 'Yes. Every custom order goes through a pre-press check and digital proof confirmation before production begins.',
   },
 ];
 
 const services = [
-  { title: 'Offset & Digital Printing', desc: 'Crisp CMYK color calibration for business cards, flyers, brochures, and catalogues.' },
-  { title: 'Corporate Gifting & Merch', desc: 'Curated welcome kits, branded mugs, notebooks, and executive gift boxes.' },
-  { title: 'Apparel & Embroidery', desc: 'DTF, screen printing, and high-density embroidery on heavyweight cotton.' },
-  { title: 'Large Format & Signage', desc: 'Roll-up banners, backdrops, vinyl wraps, and weather-resistant outdoor flex.' },
-  { title: 'Packaging & Labels', desc: 'Custom die-cut boxes, product sleeves, tamper seals, and waterproof stickers.' },
-  { title: 'Brand & Print Design', desc: 'Dedicated studio designers to turn rough concepts into press-ready files.' },
+  { title: 'Offset & Digital Printing', desc: 'Calibrated CMYK printing for business cards, flyers, brochures, and catalogues.' },
+  { title: 'Corporate Gifting & Merch', desc: 'Onboarding kits, branded ceramic mugs, hardcover notebooks, and gift boxes.' },
+  { title: 'Apparel & Embroidery', desc: 'DTF, screen printing, and embroidery on heavyweight cotton tees and polos.' },
+  { title: 'Large Format & Signage', desc: 'Roll-up banners, event backdrops, window graphics, and outdoor flex.' },
+  { title: 'Packaging & Labels', desc: 'Custom box sleeves, product labels, tamper seals, and die-cut stickers.' },
+  { title: 'Pre-Press & Design', desc: 'Layout formatting, bleed setup, and brand collateral design by our studio.' },
 ];
 
 const portfolio = [
-  { title: 'Tech Startup Launch Kit', type: 'Corporate branding', image: productImages.cards },
-  { title: 'Church Conference Shirts', type: 'Churches', image: productImages.tshirt },
-  { title: 'Restaurant Mug Campaign', type: 'Restaurants', image: productImages.mug },
-  { title: 'Event Summit Banners', type: 'Campaigns', image: productImages.banner },
-  { title: 'School ID & Lanyard System', type: 'Schools', image: productImages.cards },
-  { title: 'Fashion Brand Packaging', type: 'Apparel', image: productImages.laptop },
+  { title: 'Corporate Onboarding Pack', type: 'Corporate branding', image: productImages.cards },
+  { title: 'Annual Conference Tees', type: 'Churches', image: productImages.tshirt },
+  { title: 'Cafe Ceramic Mug Run', type: 'Restaurants', image: productImages.mug },
+  { title: 'Exhibition Roll-Up Set', type: 'Campaigns', image: productImages.banner },
+  { title: 'Staff ID & Lanyard Batch', type: 'Schools', image: productImages.cards },
+  { title: 'Device Vinyl Branding', type: 'Apparel', image: productImages.laptop },
 ];
 
 const orderSteps = [
   'Order Received',
   'Artwork Review',
-  'Design Proof Sent',
-  'Customer Approval',
+  'Proof Sent',
+  'Approved',
   'Printing',
-  'Quality Check',
-  'Packaging',
-  'Shipped',
+  'Finishing & QC',
+  'Packed',
+  'Dispatched',
   'Delivered',
 ];
 
@@ -277,14 +262,24 @@ const getBulkRate = (qty) => {
 function Logo({ onClick }) {
   return (
     <button type="button" className="ph-logo" onClick={onClick} aria-label={`${brand} home`}>
-      <img src="/logo.svg" alt={brand} className="ph-logo-mark" />
+      <svg className="ph-logo-icon" viewBox="0 0 82 64" fill="none" aria-hidden="true">
+        <path d="M4 16H19C27.5 16 33.5 23 33.5 32C33.5 41 27.5 48 19 48H4V16Z" fill="#D9A441" />
+        <path d="M19 6H44V8.5C37 10.5 34.5 19.5 34.5 32C34.5 44.5 37 53.5 44 55.5V58H19C29.5 55.5 36.5 45.5 36.5 32C36.5 18.5 29.5 8.5 19 6Z" fill="#07142D" />
+        <path d="M38 6H48V28L65 6H77L55.5 31.5L78 58H65.5L48 36.5V58H38V6Z" fill="#07142D" />
+      </svg>
+      <span className="ph-logo-wordmark">
+        <strong>DEE’S</strong>
+        <span>
+          KraftPr<i className="ph-logo-i">i</i>nt Hub
+        </span>
+      </span>
     </button>
   );
 }
 
-function SectionTitle({ eyebrow, title, text, align = 'center' }) {
+function SectionHeader({ eyebrow, title, text, align = 'left' }) {
   return (
-    <div className={`ph-section-title ${align === 'left' ? 'ph-align-left' : ''}`}>
+    <div className={`ph-section-head ${align === 'center' ? 'center' : ''}`}>
       {eyebrow && <span className="ph-eyebrow">{eyebrow}</span>}
       <h2>{title}</h2>
       {text && <p>{text}</p>}
@@ -296,7 +291,6 @@ function ProductCard({ product, liked, onLike, onConfigure, onAdd }) {
   return (
     <article className="ph-product-card">
       <div className="ph-product-media">
-        {product.badge && <span className="ph-badge">{product.badge}</span>}
         <button
           type="button"
           className={`ph-like ${liked ? 'active' : ''}`}
@@ -306,27 +300,21 @@ function ProductCard({ product, liked, onLike, onConfigure, onAdd }) {
           {liked ? <FaHeart /> : <FaRegHeart />}
         </button>
         <img src={product.image} alt={product.name} loading="lazy" />
-        <button type="button" className="ph-quick-customize" onClick={() => onConfigure(product)}>
-          <FaSliders /> Live Customizer
-        </button>
       </div>
       <div className="ph-product-body">
-        <div className="ph-product-meta">
-          <small>{product.category}</small>
-          <span className="ph-rating"><FaStar /> 4.9</span>
-        </div>
+        <small>{product.category}</small>
         <h3>{product.name}</h3>
         <p>{product.subcategory}</p>
         <div className="ph-product-price-row">
           <div>
-            <span className="ph-price-label">Starting at</span>
+            <span className="ph-price-label">From</span>
             <strong>{formatNaira(product.price)}</strong>
           </div>
-          <span className="ph-bulk-pill">Save up to 22%</span>
+          <span className="ph-turnaround">{product.estimate}</span>
         </div>
         <div className="ph-card-actions">
           <button type="button" onClick={() => onConfigure(product)}>Customize</button>
-          <button type="button" onClick={() => onAdd(product)}><FaCartShopping /> Add</button>
+          <button type="button" onClick={() => onAdd(product)}>Add to Cart</button>
         </div>
       </div>
     </article>
@@ -362,94 +350,82 @@ function InstantQuoteWizard({ onAddToCart, onNotify }) {
   return (
     <div className="ph-quote-wizard">
       <div className="ph-quote-controls">
-        <div className="ph-quote-step">
-          <span className="ph-step-num">1</span>
-          <div>
-            <h4>Select Product</h4>
-            <div className="ph-pill-group">
-              {products.map((item) => (
-                <button
-                  key={item.id}
-                  type="button"
-                  className={selectedId === item.id ? 'active' : ''}
-                  onClick={() => handleProductChange(item.id)}
-                >
-                  {item.name}
-                </button>
-              ))}
-            </div>
-          </div>
-        </div>
-
-        <div className="ph-quote-step">
-          <span className="ph-step-num">2</span>
-          <div className="ph-quote-selects">
-            <label>
-              Size
-              <select value={size} onChange={(e) => setSize(e.target.value)}>
-                {product.sizes.map((s) => <option key={s}>{s}</option>)}
-              </select>
-            </label>
-            <label>
-              Material
-              <select value={material} onChange={(e) => setMaterial(e.target.value)}>
-                {product.materials.map((m) => <option key={m}>{m}</option>)}
-              </select>
-            </label>
-            <label>
-              Finishing
-              <select value={finishing} onChange={(e) => setFinishing(e.target.value)}>
-                {product.finishes.map((f) => <option key={f}>{f}</option>)}
-              </select>
-            </label>
-          </div>
-        </div>
-
-        <div className="ph-quote-step">
-          <span className="ph-step-num">3</span>
-          <div>
-            <div className="ph-qty-header">
-              <h4>Quantity: <strong>{quantity} units</strong></h4>
-              {savings > 0 && <span className="ph-savings-tag">Saving {Math.round((1 - rate) * 100)}%</span>}
-            </div>
-            <input
-              type="range"
-              min="10"
-              max="500"
-              step="5"
-              value={quantity}
-              onChange={(e) => setQuantity(Number(e.target.value))}
-              className="ph-range"
-            />
-            <div className="ph-pill-group">
-              {[25, 50, 100, 250, 500].map((preset) => (
-                <button
-                  key={preset}
-                  type="button"
-                  className={quantity === preset ? 'active' : ''}
-                  onClick={() => setQuantity(preset)}
-                >
-                  {preset} pcs
-                </button>
-              ))}
-            </div>
-          </div>
-        </div>
-
-        <div className="ph-quote-step">
-          <span className="ph-step-num">4</span>
-          <div>
-            <h4>Turnaround & Delivery</h4>
-            <div className="ph-delivery-toggle">
-              <button type="button" className={!express ? 'active' : ''} onClick={() => setExpress(false)}>
-                <strong>Standard ({product.estimate})</strong>
-                <span>Included</span>
+        <div className="ph-quote-block">
+          <label className="ph-field-label">1. Product</label>
+          <div className="ph-pill-group">
+            {products.map((item) => (
+              <button
+                key={item.id}
+                type="button"
+                className={selectedId === item.id ? 'active' : ''}
+                onClick={() => handleProductChange(item.id)}
+              >
+                {item.name}
               </button>
-              <button type="button" className={express ? 'active' : ''} onClick={() => setExpress(true)}>
-                <strong>Express 24h Lagos</strong>
-                <span>+{formatNaira(7500)}</span>
+            ))}
+          </div>
+        </div>
+
+        <div className="ph-quote-selects">
+          <label>
+            2. Size
+            <select value={size} onChange={(e) => setSize(e.target.value)}>
+              {product.sizes.map((s) => <option key={s}>{s}</option>)}
+            </select>
+          </label>
+          <label>
+            3. Material / Stock
+            <select value={material} onChange={(e) => setMaterial(e.target.value)}>
+              {product.materials.map((m) => <option key={m}>{m}</option>)}
+            </select>
+          </label>
+          <label>
+            4. Finishing
+            <select value={finishing} onChange={(e) => setFinishing(e.target.value)}>
+              {product.finishes.map((f) => <option key={f}>{f}</option>)}
+            </select>
+          </label>
+        </div>
+
+        <div className="ph-quote-block">
+          <div className="ph-qty-header">
+            <label className="ph-field-label">5. Quantity: <strong>{quantity} units</strong></label>
+            {savings > 0 && <span className="ph-savings-tag">{Math.round((1 - rate) * 100)}% bulk discount applied</span>}
+          </div>
+          <input
+            type="range"
+            min="10"
+            max="500"
+            step="5"
+            value={quantity}
+            onChange={(e) => setQuantity(Number(e.target.value))}
+            className="ph-range"
+          />
+          <div className="ph-pill-group">
+            {[25, 50, 100, 250, 500].map((preset) => (
+              <button
+                key={preset}
+                type="button"
+                className={quantity === preset ? 'active' : ''}
+                onClick={() => setQuantity(preset)}
+              >
+                {preset} pcs
               </button>
-            </div>
+            ))}
+          </div>
+        </div>
+
+        <div className="ph-quote-block">
+          <label className="ph-field-label">6. Turnaround</label>
+          <div className="ph-delivery-toggle">
+            <button type="button" className={!express ? 'active' : ''} onClick={() => setExpress(false)}>
+              <strong>Standard ({product.estimate})</strong>
+              <span>Included</span>
+            </button>
+            <button type="button" className={express ? 'active' : ''} onClick={() => setExpress(true)}>
+              <strong>Express 24h Lagos</strong>
+              <span>+{formatNaira(7500)}</span>
+            </button>
           </div>
         </div>
       </div>
@@ -458,18 +434,18 @@ function InstantQuoteWizard({ onAddToCart, onNotify }) {
         <div className="ph-quote-preview-head">
           <img src={product.image} alt={product.name} />
           <div>
-            <span>Instant Quotation</span>
+            <span>Quote Summary</span>
             <h3>{product.name}</h3>
             <p>{size} · {material} · {finishing}</p>
           </div>
         </div>
 
         <div className="ph-quote-breakdown">
-          <div><span>Unit price</span><strong>{formatNaira(unitPrice)} / unit</strong></div>
+          <div><span>Unit rate</span><strong>{formatNaira(unitPrice)}</strong></div>
           <div><span>Quantity</span><strong>{quantity} units</strong></div>
           {savings > 0 && (
             <div className="ph-discount-line">
-              <span>Bulk discount ({Math.round((1 - rate) * 100)}%)</span>
+              <span>Bulk savings ({Math.round((1 - rate) * 100)}%)</span>
               <strong>-{formatNaira(savings)}</strong>
             </div>
           )}
@@ -489,19 +465,19 @@ function InstantQuoteWizard({ onAddToCart, onNotify }) {
                 color: product.colors[0],
                 size,
                 material: `${material} · ${finishing}`,
-                text: 'Instant Quote Spec',
+                text: 'Quote specification',
                 fileName: '',
                 total: finalTotal,
               })
             }
           >
-            Add Quote to Cart <FaArrowRight />
+            Add to Cart <FaArrowRight />
           </button>
           <button
             type="button"
-            className="ph-btn-secondary"
+            className="ph-btn-outline-dark"
             onClick={() => {
-              const summary = `Dee’s KraftPrint Hub Quote: ${quantity}x ${product.name} (${size}, ${material}, ${finishing}) = ${formatNaira(finalTotal)}`;
+              const summary = `Dee's KraftPrint Hub Quote: ${quantity}x ${product.name} (${size}, ${material}, ${finishing}) = ${formatNaira(finalTotal)}`;
               navigator.clipboard?.writeText(summary);
               onNotify('Quote summary copied to clipboard.');
             }}
@@ -523,9 +499,36 @@ function Configurator({ product, onClose, onAdd, onNotify }) {
   const [quantity, setQuantity] = useState(25);
   const [text, setText] = useState('Your Brand');
   const [fileName, setFileName] = useState('');
-  const [showGrid, setShowGrid] = useState(true);
+  const [artworkKey, setArtworkKey] = useState('');
+  const [previewUrl, setPreviewUrl] = useState('');
+  const [uploading, setUploading] = useState(false);
 
   if (!product) return null;
+
+  const handleFileSelect = async (event) => {
+    const file = event.target.files?.[0];
+    if (!file) return;
+    setFileName(file.name);
+    if (file.type.startsWith('image/')) {
+      setPreviewUrl(URL.createObjectURL(file));
+    } else {
+      setPreviewUrl('');
+    }
+    setUploading(true);
+    try {
+      const res = await uploadArtworkToS3(file);
+      if (res.key) {
+        setArtworkKey(res.key);
+        onNotify('Artwork uploaded to AWS S3.');
+      } else {
+        onNotify('Artwork attached locally (set VITE_API_URL for S3 upload).');
+      }
+    } catch (err) {
+      onNotify(err.message || 'Artwork upload failed.');
+    } finally {
+      setUploading(false);
+    }
+  };
 
   const bulkRate = getBulkRate(quantity);
   const total = Math.round(product.price * quantity * bulkRate);
@@ -537,33 +540,34 @@ function Configurator({ product, onClose, onAdd, onNotify }) {
       <button type="button" className="ph-modal-scrim" onClick={onClose} aria-label="Close customizer" />
       <section className="ph-configurator">
         <button type="button" className="ph-close" onClick={onClose} aria-label="Close"><FaXmark /></button>
-        <div className={`ph-preview ${showGrid ? 'with-grid' : ''}`}>
+        <div className="ph-preview">
           <div className="ph-preview-toolbar">
-            <span>Studio Mockup · {position}</span>
-            <button type="button" onClick={() => setShowGrid((g) => !g)}>
-              {showGrid ? 'Hide Guides' : 'Show Guides'}
-            </button>
+            <span>Print Position: {position}</span>
+            <span>{color} · {size}</span>
           </div>
           <div className="ph-preview-stage">
             <img src={product.image} alt={product.name} />
             <div className="ph-live-mark">
-              <span>{text || 'Your Brand'}</span>
-              {fileName && <small>{fileName}</small>}
+              {previewUrl ? (
+                <img src={previewUrl} alt="Uploaded artwork" style={{ maxWidth: '100%', maxHeight: 56, objectFit: 'contain' }} />
+              ) : (
+                <span>{text || 'Your Brand'}</span>
+              )}
+              {fileName && <small>{uploading ? 'Uploading to S3...' : fileName}</small>}
             </div>
           </div>
           <div className="ph-preview-footer">
-            <span><FaShieldHalved /> Print-ready color check included</span>
-            <span>{color} · {size}</span>
+            <span>Pre-press file check included before printing</span>
           </div>
         </div>
 
         <div className="ph-config-panel">
           <span className="ph-eyebrow">{product.category}</span>
           <h2>{product.name}</h2>
-          <p>{product.description || 'Configure specifications, upload vector or high-res artwork, and see live bulk pricing.'}</p>
+          <p>{product.subcategory}. Configure your options and upload print-ready artwork.</p>
 
           <label>
-            Artwork Overlay Text
+            Label / Mockup Text
             <input value={text} maxLength={28} onChange={(event) => setText(event.target.value)} />
           </label>
 
@@ -638,32 +642,33 @@ function Configurator({ product, onClose, onAdd, onNotify }) {
           <label className="ph-upload">
             <FaCloudArrowUp />
             <div>
-              <strong>{fileName || 'Upload Artwork (AI, PDF, SVG, PNG, PSD)'}</strong>
-              <small>Drag & drop or click to browse · Max 50MB</small>
+              <strong>{uploading ? 'Uploading to AWS S3...' : fileName || 'Upload Artwork (PDF, AI, SVG, PNG, PSD)'}</strong>
+              <small>300 DPI recommended · Stored on AWS S3 (Max 50MB)</small>
             </div>
-            <input type="file" onChange={(event) => setFileName(event.target.files?.[0]?.name || '')} />
+            <input type="file" onChange={handleFileSelect} />
           </label>
 
           <div className="ph-price-box">
-            <div><span>Delivery estimate</span><strong>{product.estimate}</strong></div>
+            <div><span>Estimated turnaround</span><strong>{product.estimate}</strong></div>
             <div>
               <span>Unit price {discountPct > 0 && <em>({discountPct}% bulk off)</em>}</span>
               <strong>{formatNaira(unitPrice)}</strong>
             </div>
-            <div className="ph-price-total"><span>Total price</span><strong>{formatNaira(total)}</strong></div>
+            <div className="ph-price-total"><span>Total</span><strong>{formatNaira(total)}</strong></div>
           </div>
 
           <div className="ph-config-actions">
             <button
               type="button"
               onClick={() => {
-                onNotify('Design assistance request noted. Our studio team will reach out.');
+                onNotify('Design assistance request noted. Our studio team will contact you.');
               }}
             >
-              Hire a Designer
+              Need Design Help
             </button>
             <button
               type="button"
+              disabled={uploading}
               onClick={() =>
                 onAdd(product, quantity, {
                   color,
@@ -671,6 +676,7 @@ function Configurator({ product, onClose, onAdd, onNotify }) {
                   material: `${material} · ${finish}`,
                   text,
                   fileName,
+                  artworkKey,
                   total,
                 })
               }
@@ -687,6 +693,9 @@ function Configurator({ product, onClose, onAdd, onNotify }) {
 function CartModal({ cart, onClose, onIncrease, onDecrease, onRemove, onCheckout }) {
   const [promo, setPromo] = useState('');
   const [promoApplied, setPromoApplied] = useState(false);
+  const [customerName, setCustomerName] = useState('');
+  const [customerEmail, setCustomerEmail] = useState('');
+  const [submitting, setSubmitting] = useState(false);
 
   const subtotal = cart.reduce((sum, item) => sum + item.total, 0);
   const promoDiscount = promoApplied ? Math.round(subtotal * 0.1) : 0;
@@ -701,7 +710,7 @@ function CartModal({ cart, onClose, onIncrease, onDecrease, onRemove, onCheckout
       <button type="button" className="ph-modal-scrim" onClick={onClose} aria-label="Close cart" />
       <aside className="ph-cart">
         <header>
-          <div><span>Checkout</span><h2>Your Print Cart</h2></div>
+          <div><span>Order Summary</span><h2>Your Cart</h2></div>
           <button type="button" onClick={onClose} aria-label="Close"><FaXmark /></button>
         </header>
 
@@ -709,7 +718,7 @@ function CartModal({ cart, onClose, onIncrease, onDecrease, onRemove, onCheckout
           <div className="ph-free-shipping">
             <p>
               {remainingForFree === 0
-                ? 'Unlocked: Free Express Lagos Delivery!'
+                ? 'Free Lagos delivery unlocked'
                 : `Add ${formatNaira(remainingForFree)} more for free Lagos delivery`}
             </p>
             <div className="ph-progress-bar"><span style={{ width: `${progressPct}%` }} /></div>
@@ -721,7 +730,7 @@ function CartModal({ cart, onClose, onIncrease, onDecrease, onRemove, onCheckout
             <div className="ph-empty">
               <FaBoxOpen />
               <h3>Your cart is empty</h3>
-              <p>Customize a product or build an instant quote to start your print order.</p>
+              <p>Select a product or build an instant quote to start an order.</p>
             </div>
           ) : cart.map((item) => (
             <article key={item.key} className="ph-cart-item">
@@ -747,7 +756,7 @@ function CartModal({ cart, onClose, onIncrease, onDecrease, onRemove, onCheckout
               <input
                 value={promo}
                 onChange={(e) => setPromo(e.target.value)}
-                placeholder="Promo code (try DEES10)"
+                placeholder="Promo code (e.g. DEES10)"
                 disabled={promoApplied}
               />
               <button
@@ -768,36 +777,45 @@ function CartModal({ cart, onClose, onIncrease, onDecrease, onRemove, onCheckout
           {promoApplied && <div className="ph-discount-line"><span>Promo (DEES10 · 10%)</span><strong>-{formatNaira(promoDiscount)}</strong></div>}
           <div><span>Delivery</span><strong>{delivery ? formatNaira(delivery) : 'Free'}</strong></div>
           <div><span>Total</span><strong>{formatNaira(afterDiscount + delivery)}</strong></div>
-          <button type="button" className="ph-checkout-btn" disabled={!cart.length} onClick={onCheckout}>
-            Pay Securely with Paystack
+          {cart.length > 0 && (
+            <div className="ph-checkout-fields">
+              <input
+                value={customerName}
+                onChange={(e) => setCustomerName(e.target.value)}
+                placeholder="Your name"
+              />
+              <input
+                type="email"
+                value={customerEmail}
+                onChange={(e) => setCustomerEmail(e.target.value)}
+                placeholder="Email for receipt & tracking"
+              />
+            </div>
+          )}
+          <button
+            type="button"
+            className="ph-checkout-btn"
+            disabled={!cart.length || submitting}
+            onClick={async () => {
+              setSubmitting(true);
+              try {
+                await onCheckout({
+                  items: cart,
+                  total: afterDiscount + delivery,
+                  promoCode: promoApplied ? 'DEES10' : null,
+                  customerName,
+                  customerEmail,
+                });
+              } finally {
+                setSubmitting(false);
+              }
+            }}
+          >
+            {submitting ? 'Submitting Order...' : 'Checkout with Paystack'}
           </button>
         </footer>
       </aside>
     </div>
-  );
-}
-
-function Reveal({ children, className = '', delay = 0, as: Tag = 'div' }) {
-  const ref = useRef(null);
-  useEffect(() => {
-    const el = ref.current;
-    if (!el) return;
-    const io = new IntersectionObserver(
-      ([entry]) => {
-        if (entry.isIntersecting) {
-          el.classList.add('is-visible');
-          io.unobserve(el);
-        }
-      },
-      { threshold: 0.12, rootMargin: '0px 0px -40px 0px' }
-    );
-    io.observe(el);
-    return () => io.disconnect();
-  }, []);
-  return (
-    <Tag ref={ref} className={`ph-reveal ${className}`.trim()} style={{ transitionDelay: `${delay}ms` }}>
-      {children}
-    </Tag>
   );
 }
 
@@ -809,16 +827,31 @@ export default function App() {
   const [portfolioFilter, setPortfolioFilter] = useState('All');
   const [liked, setLiked] = useState({});
   const [cart, setCart] = useState([]);
+  const [orders, setOrders] = useState(() => {
+    try {
+      const saved = JSON.parse(localStorage.getItem('dk_orders_v1') || '[]');
+      return Array.isArray(saved) ? saved : [];
+    } catch {
+      return [];
+    }
+  });
+  const [trackRef, setTrackRef] = useState('');
+  const [trackedOrder, setTrackedOrder] = useState(null);
+  const [trackError, setTrackError] = useState('');
   const [activeProduct, setActiveProduct] = useState(null);
   const [cartOpen, setCartOpen] = useState(false);
   const [megaOpen, setMegaOpen] = useState(false);
   const [openFaq, setOpenFaq] = useState(0);
-  const [heroIdx, setHeroIdx] = useState(0);
-  const [heroColor, setHeroColor] = useState(products[0].colors[0]);
   const [toast, setToast] = useState('');
-  const [scrolled, setScrolled] = useState(false);
-  const [newsletter, setNewsletter] = useState('');
   const searchRef = useRef(null);
+
+  useEffect(() => {
+    try {
+      localStorage.setItem('dk_orders_v1', JSON.stringify(orders));
+    } catch {
+      // Storage may be unavailable in private browsing.
+    }
+  }, [orders]);
 
   useEffect(() => {
     const onKeyDown = (e) => {
@@ -832,17 +865,9 @@ export default function App() {
         setCartOpen(false);
       }
     };
-    const onScroll = () => setScrolled(window.scrollY > 10);
-    onScroll();
     window.addEventListener('keydown', onKeyDown);
-    window.addEventListener('scroll', onScroll, { passive: true });
-    return () => {
-      window.removeEventListener('keydown', onKeyDown);
-      window.removeEventListener('scroll', onScroll);
-    };
+    return () => window.removeEventListener('keydown', onKeyDown);
   }, []);
-
-  const heroProduct = products[heroIdx] || products[0];
 
   const searchSuggestions = useMemo(() => {
     const value = query.trim().toLowerCase();
@@ -911,21 +936,88 @@ export default function App() {
       .filter((item) => item.quantity > 0));
   };
 
+  const placeOrder = async (orderPayload) => {
+    const items = cart.map((item) => ({
+      name: item.product.name,
+      quantity: item.quantity,
+      total: item.total,
+      config: item.config,
+    }));
+    const total = orderPayload?.total ?? cart.reduce((sum, item) => sum + item.total, 0);
+
+    try {
+      const res = await submitOrderToAws({
+        items,
+        total,
+        promoCode: orderPayload?.promoCode || null,
+        customerName: orderPayload?.customerName || '',
+        customerEmail: orderPayload?.customerEmail || '',
+      });
+      const ref = res.orderId;
+      const order = {
+        ref,
+        createdAt: res.createdAt || new Date().toISOString(),
+        step: res.stepIndex ?? 0,
+        total,
+        items,
+      };
+      setOrders((current) => [order, ...current]);
+      setCart([]);
+      setCartOpen(false);
+      setTrackRef(ref);
+      setTrackedOrder(order);
+      setTrackError('');
+      notify(`Order ${ref} received. You can now track it.`);
+      navigate('Track Order');
+    } catch (err) {
+      notify(err.message || 'Could not submit order.');
+    }
+  };
+
+  const handleTrackOrder = async (event) => {
+    event.preventDefault();
+    const cleaned = trackRef.trim().toUpperCase();
+    if (!cleaned) {
+      setTrackedOrder(null);
+      setTrackError('Enter an order number to check its status.');
+      return;
+    }
+    const match = orders.find((order) => order.ref.toUpperCase() === cleaned);
+    if (match) {
+      setTrackedOrder(match);
+      setTrackError('');
+      return;
+    }
+    try {
+      const remote = await fetchOrderStatus(cleaned);
+      setTrackedOrder({
+        ref: remote.orderId || cleaned,
+        createdAt: remote.createdAt || new Date().toISOString(),
+        step: typeof remote.stepIndex === 'number' ? remote.stepIndex : 0,
+        total: remote.total || 0,
+        items: remote.items || [],
+      });
+      setTrackError('');
+    } catch {
+      setTrackedOrder(null);
+      setTrackError(`No order found for ${cleaned}. Use the reference from your order confirmation.`);
+    }
+  };
+
   const navItems = ['Home', 'Products', 'Instant Quote', 'Services', 'Corporate Solutions', 'Portfolio', 'Track Order', 'About', 'Contact'];
 
   return (
     <div className="ph-app">
       {toast && <div className="ph-toast"><FaCheck />{toast}</div>}
 
-      <div className="ph-announcement">
-        <span><FaBolt /> Same-day Lagos dispatch on orders before 12pm</span>
-        <span>·</span>
-        <span>Free delivery over ₦250,000</span>
-        <span>·</span>
-        <span>Use code <strong>DEES10</strong> for 10% off</span>
+      <div className="ph-topbar">
+        <div className="ph-topbar-inner">
+          <span>Lekki Phase 1 Studio · Open Mon–Sat, 8:30am – 6:00pm</span>
+          <span>Free Lagos delivery on orders over ₦250,000 · WhatsApp: +234 801 234 5678</span>
+        </div>
       </div>
 
-      <header className={`ph-header ${scrolled ? 'scrolled' : ''}`} onMouseLeave={() => setMegaOpen(false)}>
+      <header className="ph-header" onMouseLeave={() => setMegaOpen(false)}>
         <div className="ph-header-main">
           <Logo onClick={() => navigate('Home')} />
           <div className="ph-search">
@@ -933,18 +1025,16 @@ export default function App() {
             <input
               ref={searchRef}
               value={query}
-              placeholder="Search business cards, mugs, hoodies, banners..."
+              placeholder="Search business cards, t-shirts, mugs, banners..."
               onChange={(event) => {
                 setQuery(event.target.value);
                 if (page !== 'Products') setPage('Products');
               }}
             />
-            {query ? (
+            {query && (
               <button type="button" className="ph-search-clear" onClick={() => setQuery('')} aria-label="Clear search">
                 <FaXmark />
               </button>
-            ) : (
-              <kbd className="ph-kbd">⌘K</kbd>
             )}
             {searchSuggestions.length > 0 && (
               <div className="ph-suggestions">
@@ -962,7 +1052,7 @@ export default function App() {
             )}
           </div>
           <div className="ph-actions">
-            <button type="button" className="ph-icon-btn" onClick={() => notify(`${wishlistCount} saved product(s).`)} aria-label="Wishlist">
+            <button type="button" className="ph-icon-btn" onClick={() => notify(`${wishlistCount} saved item(s).`)} aria-label="Saved items">
               <FaHeart />{wishlistCount > 0 && <span>{wishlistCount}</span>}
             </button>
             <button type="button" className="ph-icon-btn" onClick={() => setCartOpen(true)} aria-label="Open cart">
@@ -972,7 +1062,7 @@ export default function App() {
               <FaUser /><small>Account</small>
             </button>
             <button type="button" className="ph-header-cta" onClick={() => navigate('Instant Quote')}>
-              Get Quote
+              Get a Quote
             </button>
           </div>
         </div>
@@ -995,7 +1085,7 @@ export default function App() {
           <div className="ph-mega-menu">
             <div className="ph-mega-grid">
               <div>
-                <span className="ph-eyebrow">Categories</span>
+                <span className="ph-eyebrow">Print Categories</span>
                 <div className="ph-mega-cats">
                   {categories.map((cat) => (
                     <button
@@ -1016,14 +1106,14 @@ export default function App() {
                 </div>
               </div>
               <div className="ph-mega-featured">
-                <span className="ph-eyebrow">Studio Spotlight</span>
+                <span className="ph-eyebrow">Popular Run</span>
                 <div className="ph-mega-card">
                   <img src={products[0].image} alt={products[0].name} />
                   <div>
                     <strong>{products[0].name}</strong>
-                    <p>From {formatNaira(products[0].price)} · Bulk discounts up to 22%</p>
+                    <p>From {formatNaira(products[0].price)} · Bulk rates from 50+ units</p>
                     <button type="button" onClick={() => { setMegaOpen(false); setActiveProduct(products[0]); }}>
-                      Launch Customizer <FaArrowRight />
+                      Customize <FaArrowRight />
                     </button>
                   </div>
                 </div>
@@ -1037,244 +1127,162 @@ export default function App() {
         {page === 'Home' && (
           <>
             <section className="ph-hero">
-              <div className="ph-hero-bg" aria-hidden="true" />
               <div className="ph-hero-inner">
                 <div className="ph-hero-copy">
-                  <span className="ph-hero-pill">
-                    <FaWandMagicSparkles /> Nigeria's Premier Print & Branding Studio
-                  </span>
-                  <h1>
-                    Bring Your Brand to <span>Life in Print.</span>
-                  </h1>
+                  <span className="ph-eyebrow">Dee’s KraftPrint Hub · Lagos</span>
+                  <h1>Commercial printing &amp; brand merchandise, done properly.</h1>
                   <p>
-                    Enterprise-grade printing, corporate gifting, and live 2D mockup proofing—built for fast-moving teams in Lagos and nationwide.
+                    Business cards, branded apparel, corporate mugs, roll-up banners, and packaging printed in-house with proof approval before production.
                   </p>
                   <div className="ph-hero-ctas">
-                    <button type="button" className="ph-btn-primary" onClick={() => navigate('Instant Quote')}>
-                      Get Instant Quote <FaArrowRight />
+                    <button type="button" className="ph-btn-primary" onClick={() => navigate('Products')}>
+                      Browse Products <FaArrowRight />
                     </button>
-                    <button type="button" className="ph-btn-secondary" onClick={() => navigate('Products')}>
-                      Browse Catalog
+                    <button type="button" className="ph-btn-secondary" onClick={() => navigate('Instant Quote')}>
+                      Calculate Instant Quote
                     </button>
                   </div>
-                  <div className="ph-hero-metrics">
-                    <div><strong>15,000+</strong><span>Orders Delivered</span></div>
-                    <div><strong>4.9 / 5</strong><span>Client Rating</span></div>
-                    <div><strong>24–48h</strong><span>Lagos Turnaround</span></div>
+                  <div className="ph-hero-notes">
+                    <span>Proof check before press</span>
+                    <span>·</span>
+                    <span>Bulk discounts from 50+ units</span>
+                    <span>·</span>
+                    <span>Lagos &amp; nationwide delivery</span>
                   </div>
                 </div>
 
-                <Reveal className="ph-hero-stage" delay={180}>
-                  <div className="ph-stage-tabs">
-                    {products.slice(0, 5).map((item, idx) => (
-                      <button
-                        key={item.id}
-                        type="button"
-                        className={heroIdx === idx ? 'active' : ''}
-                        onClick={() => {
-                          setHeroIdx(idx);
-                          setHeroColor(item.colors[0]);
-                        }}
-                      >
-                        {item.name.split(' ')[0]}
-                      </button>
-                    ))}
-                  </div>
-
-                  <div className="ph-stage-card">
-                    <div className="ph-stage-image-wrap">
-                      <img src={heroProduct.image} alt={heroProduct.name} />
-                      <div className="ph-float-badge top-left">
-                        <FaCircleCheck /> Digital Proof Included
-                      </div>
-                      <div className="ph-float-badge bottom-right">
-                        <span>Starting at</span>
-                        <strong>{formatNaira(heroProduct.price)}</strong>
-                      </div>
-                    </div>
-
-                    <div className="ph-stage-controls">
-                      <div>
-                        <small>{heroProduct.category}</small>
-                        <h3>{heroProduct.name}</h3>
-                      </div>
-                      <div className="ph-stage-swatches">
-                        {heroProduct.colors.map((c) => (
-                          <button
-                            key={c}
-                            type="button"
-                            className={`ph-swatch ${heroColor === c ? 'active' : ''}`}
-                            style={{ background: colorSwatches[c] || '#cbd5e1' }}
-                            onClick={() => setHeroColor(c)}
-                            aria-label={c}
-                          />
-                        ))}
-                      </div>
-                      <button type="button" className="ph-stage-btn" onClick={() => setActiveProduct(heroProduct)}>
-                        Customize <FaArrowRight />
-                      </button>
-                    </div>
-                  </div>
-                </Reveal>
-              </div>
-            </section>
-
-            <section className="ph-marquee-section" aria-label="Trusted companies">
-              <p>Trusted by fast-growing Nigerian startups, corporates, and institutions</p>
-              <div className="ph-marquee-track">
-                <div className="ph-marquee-list">
-                  {[...trustedBrands, ...trustedBrands].map((name, i) => (
-                    <span key={`${name}-${i}`} className="ph-brand-wordmark">{name}</span>
-                  ))}
+                <div className="ph-hero-mosaic">
+                  <button type="button" className="ph-mosaic-card large" onClick={() => setActiveProduct(products[0])}>
+                    <img src={productImages.tshirt} alt="Custom printed T-shirts" />
+                    <div><strong>Apparel &amp; Tees</strong><span>From {formatNaira(4500)}</span></div>
+                  </button>
+                  <button type="button" className="ph-mosaic-card" onClick={() => setActiveProduct(products[2])}>
+                    <img src={productImages.cards} alt="Matte business cards" />
+                    <div><strong>Business Cards</strong><span>From {formatNaira(12000)}</span></div>
+                  </button>
+                  <button type="button" className="ph-mosaic-card" onClick={() => setActiveProduct(products[1])}>
+                    <img src={productImages.mug} alt="Branded corporate mugs" />
+                    <div><strong>Corporate Mugs</strong><span>From {formatNaira(3200)}</span></div>
+                  </button>
+                  <button type="button" className="ph-mosaic-card wide" onClick={() => setActiveProduct(products[3])}>
+                    <img src={productImages.banner} alt="Roll-up banners" />
+                    <div><strong>Large Format &amp; Roll-Up Banners</strong><span>From {formatNaira(45000)}</span></div>
+                  </button>
                 </div>
               </div>
             </section>
 
-            <Reveal>
-              <section className="ph-strip">
-                {[
-                  [<FaWhatsapp key="whatsapp" />, 'Live WhatsApp updates', 'Instant order notifications'],
-                  [<FaPaintbrush key="paint" />, 'Studio Mockup Proofing', 'Approve before we print'],
-                  [<FaCreditCard key="card" />, 'Paystack & Transfers', 'Secure Naira checkout'],
-                  [<FaTruckFast key="truck" />, 'Nationwide Dispatch', 'Lagos & all 36 states'],
-                ].map(([icon, title, sub]) => (
-                  <div key={title} className="ph-strip-item">
-                    <span className="ph-strip-icon">{icon}</span>
-                    <div>
-                      <strong>{title}</strong>
-                      <small>{sub}</small>
-                    </div>
+            <section className="ph-strip">
+              {[
+                [<FaPrint key="print" />, 'In-House Production', 'Offset, DTF, sublimation & large format'],
+                [<FaSliders key="proof" />, 'Pre-Press Proofing', 'Digital mockup check before printing'],
+                [<FaCreditCard key="card" />, 'Paystack Checkout', 'Cards, transfers & corporate invoices'],
+                [<FaTruckFast key="truck" />, 'Lekki & Nationwide', 'Same-day Lagos dispatch on ready jobs'],
+              ].map(([icon, title, sub]) => (
+                <div key={title} className="ph-strip-item">
+                  <span className="ph-strip-icon">{icon}</span>
+                  <div>
+                    <strong>{title}</strong>
+                    <small>{sub}</small>
                   </div>
-                ))}
-              </section>
-            </Reveal>
-
-            <section className="ph-section">
-              <SectionTitle
-                eyebrow="Why choose us"
-                title="Premium print, built around your brand."
-                text="From color accuracy to nationwide delivery, every detail is handled with care."
-              />
-              <div className="ph-benefits-grid">
-                {[
-                  [<FaShieldHalved key="q" />, 'Premium Quality', 'Calibrated presses, rich colors, and durable finishes that make your brand look its best.'],
-                  [<FaBolt key="s" />, 'Fast Turnaround', 'Reliable 24?48h Lagos options and clear timelines so you never miss a deadline.'],
-                  [<FaCircleCheck key="p" />, 'Proof Before Print', 'Every order gets a digital mockup check so what you approve is what you receive.'],
-                  [<FaTruckFast key="d" />, 'Nationwide Delivery', 'Tracked dispatch from Lagos to all 36 states with careful packaging.'],
-                ].map(([icon, title, desc], i) => (
-                  <Reveal key={title} delay={i * 70}>
-                    <article className="ph-benefit-card">
-                      <span className="ph-benefit-icon">{icon}</span>
-                      <h3>{title}</h3>
-                      <p>{desc}</p>
-                    </article>
-                  </Reveal>
-                ))}
-              </div>
+                </div>
+              ))}
             </section>
 
             <section className="ph-section">
-              <SectionTitle
-                eyebrow="Shop by category"
-                title="Everything your brand needs to show up professionally."
-                text="Explore curated print, apparel, signage, and corporate gifting lines."
+              <SectionHeader
+                eyebrow="Categories"
+                title="Browse by print category"
+                text="Select a category to view available stock weights, sizes, and turnaround times."
               />
               <div className="ph-category-grid">
-                {categories.map((item, i) => (
-                  <Reveal key={item.name} delay={i * 60}>
-                    <button type="button" className="ph-cat-card" onClick={() => { setCategory(item.name); navigate('Products'); }}>
-                      <div className="ph-cat-img-wrap">
-                        <img src={item.image} alt="" loading="lazy" />
-                        <span className="ph-cat-count">{item.count}</span>
-                      </div>
-                      <span className="ph-cat-icon">{item.icon}</span>
+                {categories.map((item) => (
+                  <button key={item.name} type="button" onClick={() => { setCategory(item.name); navigate('Products'); }}>
+                    <img src={item.image} alt="" loading="lazy" />
+                    <div>
                       <h3>{item.name}</h3>
                       <p>{item.items}</p>
-                    </button>
-                  </Reveal>
+                    </div>
+                  </button>
                 ))}
               </div>
             </section>
 
-            <section className="ph-section">
-              <SectionTitle
-                eyebrow="Popular products"
-                title="Start with our most requested print products."
-                text="Configure quantities, finishes, and artwork in seconds."
-              />
-              <div className="ph-products">
-                {products.slice(0, 4).map((product, i) => (
-                  <Reveal key={product.id} delay={i * 70}>
+            <section className="ph-section ph-section-alt">
+              <div className="ph-section-inner">
+                <SectionHeader
+                  eyebrow="Popular Items"
+                  title="Frequently ordered print products"
+                  text="Click Customize to select material, upload artwork, and calculate bulk pricing."
+                />
+                <div className="ph-products">
+                  {products.slice(0, 4).map((product) => (
                     <ProductCard
+                      key={product.id}
                       product={product}
                       liked={liked[product.id]}
                       onLike={(item) => setLiked((next) => ({ ...next, [item.id]: !next[item.id] }))}
                       onConfigure={setActiveProduct}
                       onAdd={addToCart}
                     />
-                  </Reveal>
-                ))}
+                  ))}
+                </div>
               </div>
             </section>
 
-            <section className="ph-section ph-quote-section">
-              <SectionTitle
-                eyebrow="Instant Quote Engine"
-                title="Calculate your exact print cost in real time."
-                text="Transparent unit pricing with automatic bulk discounts up to 22% off."
+            <section className="ph-section">
+              <SectionHeader
+                eyebrow="Price Calculator"
+                title="Instant print quote"
+                text="Estimate unit cost, bulk discounts, and turnaround before placing your order."
               />
               <InstantQuoteWizard onAddToCart={addToCart} onNotify={notify} />
             </section>
 
-            <section className="ph-section">
-              <SectionTitle
-                eyebrow="How it works"
-                title="From artwork upload to doorstep delivery in 5 steps."
-              />
-              <div className="ph-process-grid">
-                {processSteps.map((item, i) => (
-                  <Reveal key={item.step} delay={i * 70}>
-                    <article className="ph-process-card">
+            <section className="ph-section ph-section-alt">
+              <div className="ph-section-inner">
+                <SectionHeader
+                  eyebrow="Production Workflow"
+                  title="How your order moves from file to delivery"
+                />
+                <div className="ph-process-grid">
+                  {processSteps.map((item) => (
+                    <article key={item.step} className="ph-process-card">
                       <span className="ph-process-num">{item.step}</span>
                       <h3>{item.title}</h3>
                       <p>{item.desc}</p>
                     </article>
-                  </Reveal>
+                  ))}
+                </div>
+              </div>
+            </section>
+
+            <section className="ph-section">
+              <SectionHeader
+                eyebrow="Who We Print For"
+                title="Built for both single runs and corporate volume"
+              />
+              <div className="ph-industries-grid">
+                {industries.map((ind) => (
+                  <article key={ind.name} className="ph-industry-card">
+                    <h3>{ind.name}</h3>
+                    <p>{ind.items}</p>
+                  </article>
                 ))}
               </div>
             </section>
 
             <section className="ph-section">
-              <SectionTitle eyebrow="Client stories" title="Rated 4.9/5 by Nigerian businesses." />
-              <div className="ph-testimonials-grid">
-                {testimonials.map((item, i) => (
-                  <Reveal key={item.author} delay={i * 80}>
-                    <article className="ph-testimonial-card">
-                      <div className="ph-rating"><FaStar /><FaStar /><FaStar /><FaStar /><FaStar /></div>
-                      <p>"{item.quote}"</p>
-                      <footer>
-                        <strong>{item.author}</strong>
-                        <span>{item.role}</span>
-                      </footer>
-                    </article>
-                  </Reveal>
-                ))}
-              </div>
-            </section>
-
-            <section className="ph-section">
-              <SectionTitle eyebrow="FAQ" title="Common questions, answered clearly." />
+              <SectionHeader eyebrow="Questions" title="Frequently asked questions" />
               <div className="ph-faq-list">
                 {faqs.map((item, idx) => (
-                  <Reveal key={item.q} delay={idx * 50}>
-                    <div className={`ph-faq-item ${openFaq === idx ? 'open' : ''}`}>
-                      <button type="button" onClick={() => setOpenFaq(openFaq === idx ? -1 : idx)}>
-                        <span>{item.q}</span>
-                        <FaChevronDown />
-                      </button>
-                      {openFaq === idx && <p>{item.a}</p>}
-                    </div>
-                  </Reveal>
+                  <div key={item.q} className={`ph-faq-item ${openFaq === idx ? 'open' : ''}`}>
+                    <button type="button" onClick={() => setOpenFaq(openFaq === idx ? -1 : idx)}>
+                      <span>{item.q}</span>
+                      <FaChevronDown />
+                    </button>
+                    {openFaq === idx && <p>{item.a}</p>}
+                  </div>
                 ))}
               </div>
             </section>
@@ -1282,16 +1290,16 @@ export default function App() {
             <section className="ph-section">
               <div className="ph-cta-banner">
                 <div>
-                  <span className="ph-eyebrow">Ready to print?</span>
-                  <h2>Need a custom corporate package or dedicated designer?</h2>
-                  <p>Talk directly with our Lagos production specialists or start your order online.</p>
+                  <span className="ph-eyebrow">Corporate &amp; Bulk Orders</span>
+                  <h2>Need a custom quotation or LPO invoice for your organization?</h2>
+                  <p>Send us your item list, quantities, and delivery deadline for a formal quote.</p>
                 </div>
                 <div className="ph-cta-banner-actions">
                   <button type="button" className="ph-btn-primary" onClick={() => navigate('Instant Quote')}>
-                    Get Instant Quote <FaArrowRight />
+                    Build Instant Quote <FaArrowRight />
                   </button>
-                  <button type="button" className="ph-btn-secondary" onClick={() => navigate('Contact')}>
-                    Talk to Sales
+                  <button type="button" className="ph-btn-outline-dark" onClick={() => navigate('Contact')}>
+                    Contact Studio
                   </button>
                 </div>
               </div>
@@ -1301,10 +1309,10 @@ export default function App() {
 
         {page === 'Products' && (
           <section className="ph-section ph-page">
-            <SectionTitle
+            <SectionHeader
               eyebrow={`${visibleProducts.length} products`}
               title="Product Catalog"
-              text="Configure products, upload artwork and get instant prices before checkout."
+              text="Select any item to configure dimensions, paper or fabric grade, and upload artwork."
             />
             <div className="ph-catalog-toolbar">
               <div className="ph-filter-row">
@@ -1342,10 +1350,10 @@ export default function App() {
 
         {page === 'Instant Quote' && (
           <section className="ph-section ph-page">
-            <SectionTitle
-              eyebrow="Live Pricing Calculator"
+            <SectionHeader
+              eyebrow="Price Calculator"
               title="Instant Print Quote"
-              text="Configure your exact specifications, preview bulk discounts, and add directly to your cart."
+              text="Configure your specifications, see volume discounts, and add directly to your cart."
             />
             <InstantQuoteWizard onAddToCart={addToCart} onNotify={notify} />
           </section>
@@ -1353,7 +1361,7 @@ export default function App() {
 
         {page === 'Services' && (
           <section className="ph-section ph-page">
-            <SectionTitle eyebrow="Design, print, brand" title="Services built for fast-moving Nigerian businesses." />
+            <SectionHeader eyebrow="Capabilities" title="Print, branding & finishing services" />
             <div className="ph-service-grid">
               {services.map((item) => (
                 <article key={item.title}>
@@ -1368,19 +1376,19 @@ export default function App() {
 
         {page === 'Corporate Solutions' && (
           <section className="ph-section ph-page ph-corporate">
-            <SectionTitle
-              eyebrow="For companies and teams"
-              title="Corporate printing without the back-and-forth."
-              text="Bulk discounts, dedicated account managers, recurring orders and approval workflows for SMEs, schools, churches, agencies and large organizations."
+            <SectionHeader
+              eyebrow="B2B & Institutional"
+              title="Corporate printing & recurring brand kits"
+              text="Volume pricing, formal proforma invoices, dedicated account coordination, and multi-address dispatch."
             />
             <div className="ph-corp-grid">
               {[
-                ['Bulk Volume Discounts', 'Up to 22% off high-volume corporate runs and event merch.'],
-                ['Custom Quotations & LPOs', 'Formal PDF invoices and purchase-order friendly billing.'],
-                ['Dedicated Account Managers', 'One point of contact from artwork check to multi-site delivery.'],
-                ['Recurring Brand Kits', 'Store approved templates for instant staff onboarding reorders.'],
-                ['Executive Gift Boxes', 'Curated branded notebooks, flasks, pens, and apparel sets.'],
-                ['Multi-Location Dispatch', 'Split deliveries across Lagos, Abuja, Port Harcourt, and beyond.'],
+                ['Bulk Volume Pricing', 'Automatic tier discounts up to 22% off on 250+ unit runs.'],
+                ['Proforma & LPO Billing', 'Formal PDF quotations and tax-ready invoices for procurement teams.'],
+                ['Dedicated Coordinator', 'Single point of contact from pre-press check to final delivery.'],
+                ['Stored Brand Templates', 'Reorder staff IDs, business cards, and welcome kits with saved specs.'],
+                ['Executive Gift Boxes', 'Curated branded notebooks, mugs, pens, and apparel packaging.'],
+                ['Multi-Site Dispatch', 'Split deliveries across Lagos offices and regional branches.'],
               ].map(([title, desc]) => (
                 <article key={title}>
                   <span className="ph-service-icon"><FaBuilding /></span>
@@ -1394,7 +1402,7 @@ export default function App() {
 
         {page === 'Portfolio' && (
           <section className="ph-section ph-page">
-            <SectionTitle eyebrow="Completed work" title="Portfolio" text="Filter examples by industry and project type." />
+            <SectionHeader eyebrow="Recent Jobs" title="Sample Work" text="Filter completed print runs by category." />
             <div className="ph-filter-row">
               {['All', ...new Set(portfolio.map((item) => item.type))].map((item) => (
                 <button
@@ -1421,37 +1429,114 @@ export default function App() {
 
         {page === 'Track Order' && (
           <section className="ph-section ph-page">
-            <SectionTitle eyebrow="Transparent workflow" title="Track Order" text="See exactly where your order is from artwork review to delivery." />
-            <div className="ph-track-card">
-              <label>Order number<input placeholder="e.g. DK-2026-0188" /></label>
-              <button type="button" onClick={() => notify('Demo order status loaded.')}>Track Order</button>
-            </div>
-            <div className="ph-progress">
-              {orderSteps.map((step, index) => (
-                <div key={step} className={index < 5 ? 'done' : ''}>
-                  <span>{index + 1}</span>
-                  <p>{step}</p>
+            <SectionHeader eyebrow="Order Status" title="Track Your Print Job" text="Enter your order reference to check production and dispatch progress." />
+            <form className="ph-track-card" onSubmit={handleTrackOrder}>
+              <label>Order number
+                <input
+                  value={trackRef}
+                  onChange={(event) => setTrackRef(event.target.value)}
+                  placeholder="e.g. DK-2026-0188"
+                  autoComplete="off"
+                />
+              </label>
+              <button type="submit">Track Order</button>
+            </form>
+
+            {trackError && <p className="ph-track-error">{trackError}</p>}
+
+            {!orders.length && !trackedOrder && (
+              <div className="ph-track-empty">
+                <span className="ph-service-icon"><FaBoxOpen /></span>
+                <h3>No orders to track yet</h3>
+                <p>Once you place an order, your reference will appear here and you can follow it from pre-press to delivery.</p>
+                <div className="ph-track-empty-actions">
+                  <button type="button" className="ph-btn-primary" onClick={() => navigate('Products')}>
+                    Browse Products <FaArrowRight />
+                  </button>
+                  <button type="button" className="ph-btn-secondary" onClick={() => navigate('Instant Quote')}>
+                    Get an Instant Quote
+                  </button>
                 </div>
-              ))}
-            </div>
+              </div>
+            )}
+
+            {!!orders.length && !trackedOrder && !trackError && (
+              <div className="ph-track-empty">
+                <span className="ph-service-icon"><FaBoxOpen /></span>
+                <h3>Select an order to view its status</h3>
+                <p>Choose one of your recent order references below.</p>
+                <div className="ph-track-refs">
+                  {orders.map((order) => (
+                    <button
+                      key={order.ref}
+                      type="button"
+                      onClick={() => { setTrackRef(order.ref); setTrackedOrder(order); setTrackError(''); }}
+                    >
+                      <strong>{order.ref}</strong>
+                      <span>{formatNaira(order.total)} · {new Date(order.createdAt).toLocaleDateString('en-NG')}</span>
+                    </button>
+                  ))}
+                </div>
+              </div>
+            )}
+
+            {trackedOrder && (
+              <div className="ph-track-results">
+                <div className="ph-track-meta">
+                  <div>
+                    <small>Order reference</small>
+                    <strong>{trackedOrder.ref}</strong>
+                  </div>
+                  <div>
+                    <small>Placed</small>
+                    <strong>{new Date(trackedOrder.createdAt).toLocaleDateString('en-NG')}</strong>
+                  </div>
+                  <div>
+                    <small>Current stage</small>
+                    <strong>{orderSteps[trackedOrder.step]}</strong>
+                  </div>
+                  <div>
+                    <small>Order total</small>
+                    <strong>{formatNaira(trackedOrder.total)}</strong>
+                  </div>
+                </div>
+                <div className="ph-track-summary">
+                  {trackedOrder.items.map((item) => (
+                    <div key={`${item.name}-${item.quantity}`}>
+                      <span>{item.quantity} × {item.name}</span>
+                      <strong>{formatNaira(item.total)}</strong>
+                    </div>
+                  ))}
+                </div>
+                <div className="ph-progress">
+                  {orderSteps.map((step, index) => (
+                    <div key={step} className={index < trackedOrder.step ? 'done' : index === trackedOrder.step ? 'active' : ''}>
+                      <span>{index < trackedOrder.step ? <FaCheck /> : index + 1}</span>
+                      <p>{step}</p>
+                    </div>
+                  ))}
+                </div>
+                <p className="ph-track-note">Status updates as your job moves through pre-press, production, and dispatch. Need an update? WhatsApp +234 801 234 5678 with your reference.</p>
+              </div>
+            )}
           </section>
         )}
 
         {page === 'About' && (
           <section className="ph-section ph-page ph-about">
-            <SectionTitle
-              eyebrow="Premium, fast, reliable"
-              title="A modern print platform for brands that need to move."
-              text="Dee’s KraftPrint Hub serves startups, SMEs, churches, schools, corporates, event planners, fashion brands and individuals with production-quality print workflows."
+            <SectionHeader
+              eyebrow="About Us"
+              title="Dee’s KraftPrint Hub"
+              text="Based in Lekki Phase 1, Lagos, we produce commercial print, custom apparel, signage, and corporate merchandise for businesses, events, schools, and individuals."
             />
             <div className="ph-service-grid">
               {[
-                ['Color Calibrated Presses', 'Consistent brand colors across paper, cotton, ceramic, and vinyl.'],
-                ['Human Proofing Team', 'Every uploaded file is checked for bleed, resolution, and margins.'],
-                ['Transparent Pricing', 'No hidden setup fees—see unit and bulk rates upfront.'],
-                ['Fast Turnaround', '24–48 hour express options for urgent Lagos events and launches.'],
-                ['Premium Materials', 'Heavyweight stocks, soft-touch laminates, and Grade-A blanks.'],
-                ['Nationwide Reach', 'Reliable courier partnerships across all 36 Nigerian states.'],
+                ['Color Consistency', 'Calibrated presses so your brand blues, reds, and blacks stay true across runs.'],
+                ['Human File Check', 'Every uploaded artwork is inspected for bleed, margins, and resolution.'],
+                ['Upfront Pricing', 'Clear unit and bulk rates with no surprise setup charges.'],
+                ['Reliable Deadlines', 'Realistic turnaround windows with 24-hour express options in Lagos.'],
+                ['Durable Stocks', 'Heavyweight card stocks, combed cotton blanks, and laminated vinyls.'],
+                ['Nationwide Courier', 'Studio pickup in Lekki or dispatch to all 36 states.'],
               ].map(([title, desc]) => (
                 <article key={title}>
                   <span className="ph-service-icon"><FaTag /></span>
@@ -1465,18 +1550,37 @@ export default function App() {
 
         {page === 'Contact' && (
           <section className="ph-section ph-page">
-            <SectionTitle eyebrow="Talk to us" title="Contact Dee’s KraftPrint Hub" text="Request a quote, book design consultation, or ask about bulk/corporate orders." />
+            <SectionHeader eyebrow="Contact" title="Talk to our print studio" text="Request a custom quote, schedule a consultation, or ask about bulk production." />
             <div className="ph-contact-grid">
-              <form onSubmit={(event) => { event.preventDefault(); event.currentTarget.reset(); notify('Quote request submitted.'); }}>
-                <input required placeholder="Full name" />
-                <input required type="email" placeholder="Email address" />
-                <input required placeholder="Phone or WhatsApp number" />
-                <select>{categories.map((item) => <option key={item.name}>{item.name}</option>)}</select>
-                <textarea required rows="5" placeholder="Tell us what you want to print, quantity, deadline and delivery city." />
-                <button type="submit">Submit Quote Request</button>
+              <form
+                onSubmit={async (event) => {
+                  event.preventDefault();
+                  const form = event.currentTarget;
+                  const data = new FormData(form);
+                  try {
+                    const res = await submitQuoteToAws({
+                      name: data.get('name'),
+                      email: data.get('email'),
+                      phone: data.get('phone'),
+                      category: data.get('category'),
+                      details: data.get('details'),
+                    });
+                    form.reset();
+                    notify(`Quote request ${res.quoteId} submitted.`);
+                  } catch (err) {
+                    notify(err.message || 'Failed to submit quote.');
+                  }
+                }}
+              >
+                <input name="name" required placeholder="Full name" />
+                <input name="email" required type="email" placeholder="Email address" />
+                <input name="phone" required placeholder="Phone or WhatsApp number" />
+                <select name="category">{categories.map((item) => <option key={item.name}>{item.name}</option>)}</select>
+                <textarea name="details" required rows="5" placeholder="Describe what you need printed, quantity, deadline, and delivery location." />
+                <button type="submit">Send Request</button>
               </form>
               <aside>
-                <h3>Studio & Support</h3>
+                <h3>Studio Details</h3>
                 <p><FaWhatsapp /> WhatsApp: +234 801 234 5678</p>
                 <p><FaPhone /> Phone: +234 701 555 0199</p>
                 <p><FaEnvelope /> hello@kraftprinthub.ng</p>
@@ -1488,15 +1592,15 @@ export default function App() {
 
         {page === 'Account' && (
           <section className="ph-section ph-page">
-            <SectionTitle eyebrow="Customer dashboard" title="Manage orders, proofs, invoices and saved artwork." />
+            <SectionHeader eyebrow="Customer Portal" title="Orders, proofs, invoices & saved files" />
             <div className="ph-dashboard-grid">
               {[
-                [<FaTruckFast key="track" />, 'Track active orders', 'Real-time production stage updates'],
-                [<FaRotateRight key="reorder" />, 'One-click reorders', 'Repeat past print runs with saved specs'],
-                [<FaFileInvoice key="invoice" />, 'Download invoices', 'Tax-ready PDF receipts and LPOs'],
-                [<FaCloudArrowUp key="artwork" />, 'Saved artwork library', 'Access approved brand files anytime'],
-                [<FaBell key="proofs" />, 'Proofs awaiting approval', 'Review and sign off digital mockups'],
-                [<FaCalendarCheck key="bookings" />, 'Design consultations', 'Schedule time with our studio team'],
+                [<FaTruckFast key="track" />, 'Active Orders', 'Follow jobs from pre-press to delivery'],
+                [<FaRotateRight key="reorder" />, 'Quick Reorder', 'Repeat previous runs with saved specs'],
+                [<FaFileInvoice key="invoice" />, 'Invoices & Receipts', 'Download PDF receipts and proformas'],
+                [<FaCloudArrowUp key="artwork" />, 'Artwork Files', 'Access previously approved print files'],
+                [<FaBell key="proofs" />, 'Proof Approvals', 'Sign off digital mockups before printing'],
+                [<FaCalendarCheck key="bookings" />, 'Studio Consultations', 'Book a call with our print specialists'],
               ].map(([icon, label, desc]) => (
                 <article key={label}>
                   <span className="ph-service-icon">{icon}</span>
@@ -1510,49 +1614,28 @@ export default function App() {
       </main>
 
       <footer className="ph-footer">
-        <div className="ph-footer-top">
-          <div className="ph-footer-brand">
-            <Logo onClick={() => navigate('Home')} />
-            <p>Premium online printing, corporate branding, promotional merchandise and design services for Nigeria.</p>
-            <div className="ph-footer-contact">
-              <span><FaPhone /> +234 801 234 5678</span>
-              <span><FaEnvelope /> hello@kraftprinthub.ng</span>
-              <span><FaLocationDot /> Lekki Phase 1, Lagos, Nigeria</span>
-            </div>
-          </div>
-          <div className="ph-footer-col">
-            <h3>Platform</h3>
-            {navItems.slice(1, 6).map((item) => <button key={item} type="button" onClick={() => navigate(item)}>{item}</button>)}
-            <button type="button" onClick={() => navigate('Track Order')}>Track Order</button>
-          </div>
-          <div className="ph-footer-col">
-            <h3>Company</h3>
-            <button type="button" onClick={() => navigate('About')}>About Us</button>
-            <button type="button" onClick={() => navigate('Portfolio')}>Portfolio</button>
-            <button type="button" onClick={() => navigate('Contact')}>Contact</button>
-            <button type="button" onClick={() => navigate('Corporate Solutions')}>Corporate Solutions</button>
-          </div>
-          <div className="ph-footer-col ph-footer-newsletter">
-            <h3>Get print tips & offers</h3>
-            <p>Join Nigerian brands getting exclusive deals and production tips.</p>
-            <form className="ph-newsletter-form" onSubmit={(e) => { e.preventDefault(); if (newsletter.trim()) { notify('Thanks! You are subscribed.'); setNewsletter(''); } }}>
-              <input type="email" required value={newsletter} onChange={(e) => setNewsletter(e.target.value)} placeholder="Enter your email" />
-              <button type="submit">Subscribe</button>
-            </form>
-            <div className="ph-footer-payments">
-              <span className="ph-pay-badge">Paystack</span>
-              <span className="ph-pay-badge">Visa</span>
-              <span className="ph-pay-badge">Mastercard</span>
-              <span className="ph-pay-badge">Bank Transfer</span>
-            </div>
-          </div>
+        <div>
+          <Logo onClick={() => navigate('Home')} />
+          <p>Commercial printing, corporate branding, promotional merchandise, and pre-press design in Lagos, Nigeria.</p>
+          <p className="ph-footer-copy">© {CURRENT_YEAR} Dee’s KraftPrint Hub. All rights reserved.</p>
         </div>
-        <div className="ph-footer-bottom">
-          <p>? {new Date().getFullYear()} Dee's KraftPrint Hub. All rights reserved.</p>
-          <div className="ph-footer-bottom-links">
-            <span>Privacy Policy</span>
-            <span>Terms of Service</span>
-          </div>
+        <div>
+          <h3>Navigation</h3>
+          {navItems.slice(1, 6).map((item) => <button key={item} type="button" onClick={() => navigate(item)}>{item}</button>)}
+        </div>
+        <div>
+          <h3>Print Services</h3>
+          <p>Business Cards &amp; Stationery</p>
+          <p>Branded Apparel &amp; Embroidery</p>
+          <p>Roll-Up Banners &amp; Signage</p>
+          <p>Corporate Gift Boxes</p>
+        </div>
+        <div>
+          <h3>Studio &amp; Support</h3>
+          <p>Lekki Phase 1, Lagos</p>
+          <p>+234 801 234 5678</p>
+          <p>hello@kraftprinthub.ng</p>
+          <p>Paystack · Bank Transfer</p>
         </div>
       </footer>
 
@@ -1564,7 +1647,7 @@ export default function App() {
         aria-label="Chat on WhatsApp"
       >
         <FaWhatsapp />
-        <span>Chat with Studio</span>
+        <span>WhatsApp Studio</span>
       </a>
 
       <nav className="ph-mobile-nav">
@@ -1604,11 +1687,7 @@ export default function App() {
           onIncrease={(key) => updateCartQuantity(key, 1)}
           onDecrease={(key) => updateCartQuantity(key, -1)}
           onRemove={(key) => setCart((current) => current.filter((item) => item.key !== key))}
-          onCheckout={() => {
-            setCart([]);
-            setCartOpen(false);
-            notify('Paystack payment initialized. Order received!');
-          }}
+          onCheckout={placeOrder}
         />
       )}
     </div>

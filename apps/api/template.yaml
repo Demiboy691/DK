@@ -1,0 +1,185 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Transform: AWS::Serverless-2016-10-31
+Description: >
+  Dee's KraftPrint Hub - AWS Serverless Backend
+  (S3 Artwork Uploads, DynamoDB Orders & Quotes, SES Notifications, HTTP API)
+
+Parameters:
+  StageName:
+    Type: String
+    Default: prod
+  SesSenderEmail:
+    Type: String
+    Default: hello@kraftprinthub.ng
+    Description: Verified SES email address for sending order and quote notifications
+  StudioNotifyEmail:
+    Type: String
+    Default: hello@kraftprinthub.ng
+    Description: Studio inbox that receives new quote/order alerts
+  AllowedOrigin:
+    Type: String
+    Default: '*'
+    Description: Frontend origin for CORS (e.g. https://main.xxxx.amplifyapp.com)
+
+Globals:
+  Function:
+    Runtime: nodejs20.x
+    Timeout: 15
+    MemorySize: 256
+    Environment:
+      Variables:
+        ARTWORK_BUCKET: !Ref ArtworkBucket
+        ORDERS_TABLE: !Ref OrdersTable
+        QUOTES_TABLE: !Ref QuotesTable
+        SES_SENDER_EMAIL: !Ref SesSenderEmail
+        STUDIO_NOTIFY_EMAIL: !Ref StudioNotifyEmail
+        ALLOWED_ORIGIN: !Ref AllowedOrigin
+
+Resources:
+  HttpApi:
+    Type: AWS::Serverless::HttpApi
+    Properties:
+      StageName: !Ref StageName
+      CorsConfiguration:
+        AllowOrigins:
+          - !Ref AllowedOrigin
+        AllowHeaders:
+          - Content-Type
+          - Authorization
+        AllowMethods:
+          - GET
+          - POST
+          - OPTIONS
+
+  ArtworkBucket:
+    Type: AWS::S3::Bucket
+    Properties:
+      CorsConfiguration:
+        CorsRules:
+          - AllowedHeaders: ['*']
+            AllowedMethods: [PUT, POST, GET]
+            AllowedOrigins: [!Ref AllowedOrigin]
+            MaxAge: 3000
+      PublicAccessBlockConfiguration:
+        BlockPublicAcls: true
+        BlockPublicPolicy: true
+        IgnorePublicAcls: true
+        RestrictPublicBuckets: true
+      LifecycleConfiguration:
+        Rules:
+          - Id: AbortIncompleteMultipart
+            Status: Enabled
+            AbortIncompleteMultipartUpload:
+              DaysAfterInitiation: 3
+
+  OrdersTable:
+    Type: AWS::DynamoDB::Table
+    Properties:
+      BillingMode: PAY_PER_REQUEST
+      AttributeDefinitions:
+        - AttributeName: orderId
+          AttributeType: S
+      KeySchema:
+        - AttributeName: orderId
+          KeyType: HASH
+
+  QuotesTable:
+    Type: AWS::DynamoDB::Table
+    Properties:
+      BillingMode: PAY_PER_REQUEST
+      AttributeDefinitions:
+        - AttributeName: quoteId
+          AttributeType: S
+      KeySchema:
+        - AttributeName: quoteId
+          KeyType: HASH
+
+  PresignUploadFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      CodeUri: src/
+      Handler: handlers.presignUpload
+      Policies:
+        - S3WritePolicy:
+            BucketName: !Ref ArtworkBucket
+      Events:
+        Api:
+          Type: HttpApi
+          Properties:
+            ApiId: !Ref HttpApi
+            Path: /uploads/presign
+            Method: POST
+
+  CreateOrderFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      CodeUri: src/
+      Handler: handlers.createOrder
+      Policies:
+        - DynamoDBCrudPolicy:
+            TableName: !Ref OrdersTable
+        - Statement:
+            Effect: Allow
+            Action:
+              - ses:SendEmail
+              - ses:SendRawEmail
+            Resource: '*'
+      Events:
+        Api:
+          Type: HttpApi
+          Properties:
+            ApiId: !Ref HttpApi
+            Path: /orders
+            Method: POST
+
+  GetOrderFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      CodeUri: src/
+      Handler: handlers.getOrder
+      Policies:
+        - DynamoDBReadPolicy:
+            TableName: !Ref OrdersTable
+      Events:
+        Api:
+          Type: HttpApi
+          Properties:
+            ApiId: !Ref HttpApi
+            Path: /orders/{orderId}
+            Method: GET
+
+  CreateQuoteFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      CodeUri: src/
+      Handler: handlers.createQuote
+      Policies:
+        - DynamoDBCrudPolicy:
+            TableName: !Ref QuotesTable
+        - Statement:
+            Effect: Allow
+            Action:
+              - ses:SendEmail
+              - ses:SendRawEmail
+            Resource: '*'
+      Events:
+        Api:
+          Type: HttpApi
+          Properties:
+            ApiId: !Ref HttpApi
+            Path: /quotes
+            Method: POST
+
+Outputs:
+  ApiUrl:
+    Description: Base URL for VITE_API_URL in Amplify / apps/web
+    Value: !Sub 'https://${HttpApi}.execute-api.${AWS::Region}.amazonaws.com/${StageName}'
+  ArtworkBucketName:
+    Description: S3 bucket storing customer artwork uploads
+    Value: !Ref ArtworkBucket
+  OrdersTableName:
+    Description: DynamoDB table for orders
+    Value: !Ref OrdersTable
+  QuotesTableName:
+    Description: DynamoDB table for quote requests
+    Value: !Ref QuotesTable
