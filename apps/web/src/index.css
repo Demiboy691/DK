@@ -98,17 +98,18 @@ textarea:focus-visible {
   position: sticky;
   top: 0;
   z-index: 40;
-  background: #ffffff;
+  background: rgba(255,255,255,0.97);
+  backdrop-filter: blur(8px);
   border-bottom: 1px solid var(--line);
 }
 
 .ph-header-main {
-  width: min(100% - 44px, 1240px);
-  min-height: 70px;
+  width: min(100% - 44px, 1280px);
+  min-height: 78px;
   margin: 0 auto;
   display: grid;
   grid-template-columns: auto minmax(260px, 1fr) auto;
-  gap: 24px;
+  gap: 28px;
   align-items: center;
 }
 
@@ -118,64 +119,89 @@ textarea:focus-visible {
   border: 0;
   display: inline-flex;
   align-items: center;
-  gap: 10px;
+  gap: 12px;
   background: transparent;
   text-align: left;
 }
 
 .ph-logo:hover {
-  opacity: 0.9;
+  opacity: 0.92;
 }
 
-.ph-logo-icon {
-  display: block;
-  height: 38px;
-  width: auto;
+.ph-logo-mark {
+  display: inline-flex;
+  align-items: flex-end;
+  line-height: 0.82;
+  font-family: var(--font-display);
+  font-weight: 900;
+  letter-spacing: -0.06em;
+  user-select: none;
   flex-shrink: 0;
+}
+
+.ph-logo-mark-d {
+  font-size: 44px;
+  color: #c23a2f;
+  margin-right: -2px;
+}
+
+.ph-logo-mark-k {
+  font-size: 44px;
+  color: var(--navy);
 }
 
 .ph-logo-wordmark {
   display: flex;
   flex-direction: column;
   line-height: 1;
+  padding-top: 2px;
 }
 
 .ph-logo-wordmark strong {
   font-family: var(--font-display);
-  font-size: 21px;
+  font-size: 24px;
   font-weight: 800;
-  letter-spacing: 0.04em;
-  color: var(--blue);
+  letter-spacing: 0.01em;
+  color: var(--navy);
 }
 
 .ph-logo-wordmark span {
-  font-size: 12.5px;
-  font-weight: 600;
-  color: var(--blue);
-  margin-top: 2px;
+  font-size: 14px;
+  font-weight: 500;
+  color: #24324a;
+  margin-top: 4px;
+  letter-spacing: 0.01em;
 }
 
-.ph-logo-i {
-  font-style: normal;
+.ph-logo-dot-i {
   position: relative;
   display: inline-block;
 }
 
-.ph-logo-i::after {
+.ph-logo-dot-i::after {
   content: '';
   position: absolute;
-  top: 1px;
+  top: -0.45em;
   left: 50%;
   transform: translateX(-50%);
-  width: 3px;
-  height: 3px;
+  width: 0.28em;
+  height: 0.28em;
   border-radius: 50%;
-  background: var(--red);
+  background: #c23a2f;
 }
 
-.ph-footer .ph-logo-wordmark strong,
+.ph-footer .ph-logo-mark-d {
+  color: #e36a5f;
+}
+.ph-footer .ph-logo-mark-k,
+.ph-footer .ph-logo-wordmark strong {
+  color: #f4f6fb;
+}
 .ph-footer .ph-logo-wordmark span {
-  color: #60a5fa;
+  color: #c7d2e3;
+}
+.ph-footer .ph-logo-dot-i::after {
+  background: #e36a5f;
 }
 
 .ph-search {
@@ -341,14 +367,15 @@ textarea:focus-visible {
 }
 
 .ph-nav {
-  width: min(100% - 44px, 1240px);
-  height: 44px;
+  width: min(100% - 44px, 1280px);
+  height: 46px;
   margin: 0 auto;
   display: flex;
   align-items: center;
-  gap: 24px;
+  gap: 26px;
   overflow-x: auto;
   -ms-overflow-style: none;
+  border-top: 1px solid #eceae5;
 }
 
 .ph-nav::-webkit-scrollbar {

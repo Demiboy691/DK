@@ -127,7 +127,7 @@ export async function createOrder(event) {
   if (customerEmail) {
     await sendNotificationEmail({
       to: customerEmail,
-      subject: `Dee's KraftPrint Hub — Order ${orderId} Received`,
+      subject: `DEE'S KraftPrint Hub — Order ${orderId} Received`,
       text: `Thank you for your order (${orderId}).\n\nItems:\n${summaryLines}\n\nTotal: NGN ${order.total}\nTrack your order anytime using reference: ${orderId}.`,
     });
   }

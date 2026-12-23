@@ -23,13 +23,11 @@ import {
   FaGift,
   FaHeart,
   FaHouse,
-  FaIdCard,
   FaLayerGroup,
   FaLocationDot,
   FaMagnifyingGlass,
   FaMinus,
   FaPalette,
-  FaPhone,
   FaPlus,
   FaPrint,
   FaRegHeart,
@@ -72,7 +70,7 @@ const products = [
     id: 'round-neck-tshirt',
     name: 'Round Neck T-Shirt',
     category: 'Apparel',
-    subcategory: '180–220gsm Combed Cotton',
+    subcategory: '180ΓÇô220gsm Combed Cotton',
     price: 4500,
     image: productImages.tshirt,
     tags: ['shirt', 'tshirt', 'fashion', 'campaign'],
@@ -81,7 +79,7 @@ const products = [
     materials: ['180GSM Cotton', '220GSM Heavy Cotton', 'Dry Fit'],
     finishes: ['DTF Full Color', 'Screen Print', 'Embroidery'],
     positions: ['Front Center', 'Left Chest', 'Back Large', 'Front + Back'],
-    estimate: '2–4 business days',
+    estimate: '2ΓÇô4 business days',
   },
   {
     id: 'corporate-mug',
@@ -96,22 +94,22 @@ const products = [
     materials: ['Grade-A Ceramic', 'Magic Heat-Reveal Ceramic'],
     finishes: ['Full Wrap Sublimation', 'UV Gloss'],
     positions: ['Front', 'Wraparound', 'Two-Sided'],
-    estimate: '1–3 business days',
+    estimate: '1ΓÇô3 business days',
   },
   {
     id: 'business-cards',
     name: 'Matte Business Cards',
     category: 'Business Essentials',
-    subcategory: 'Pack of 100 · 350gsm–600gsm',
+    subcategory: 'Pack of 100 ┬╖ 350gsmΓÇô600gsm',
     price: 12000,
     image: productImages.cards,
     tags: ['business cards', 'cards', 'complimentary cards'],
-    sizes: ['Standard (3.5×2")', 'Square (2.5×2.5")', 'Folded'],
+    sizes: ['Standard (3.5├ù2")', 'Square (2.5├ù2.5")', 'Folded'],
     colors: ['Full color', 'Black and gold', 'Minimal'],
     materials: ['350gsm Matte', '450gsm Soft Touch', '600gsm Duplex'],
     finishes: ['Matte Lamination', 'Spot UV', 'Gold Foil'],
     positions: ['Double-Sided', 'Single-Sided'],
-    estimate: '2–3 business days',
+    estimate: '2ΓÇô3 business days',
   },
   {
     id: 'roll-up-banner',
@@ -121,12 +119,12 @@ const products = [
     price: 45000,
     image: productImages.banner,
     tags: ['banner', 'roll up', 'poster', 'large format'],
-    sizes: ['2×5ft', '3×6ft', '4×6ft'],
+    sizes: ['2├ù5ft', '3├ù6ft', '4├ù6ft'],
     colors: ['Full color'],
     materials: ['PVC Flex', 'Anti-Curl Greyback', 'Outdoor Vinyl'],
     finishes: ['Matte Anti-Glare', 'High Gloss'],
     positions: ['Full Face'],
-    estimate: '2–5 business days',
+    estimate: '2ΓÇô5 business days',
   },
   {
     id: 'laptop-branding',
@@ -141,7 +139,7 @@ const products = [
     materials: ['3M Cast Vinyl', 'Matte Lamination', 'Gloss Lamination'],
     finishes: ['Die-Cut Contour', 'Full Lid Wrap'],
     positions: ['Top Lid', 'Lid + Palm Rest'],
-    estimate: '2–4 business days',
+    estimate: '2ΓÇô4 business days',
   },
   {
     id: 'id-lanyard',
@@ -156,25 +154,25 @@ const products = [
     materials: ['CR80 PVC Card', 'Satin Branded Lanyard', 'Metal Clip'],
     finishes: ['Double-Sided Print', 'QR / Barcode Variable'],
     positions: ['Front + Back'],
-    estimate: '3–5 business days',
+    estimate: '3ΓÇô5 business days',
   },
 ];
 
 const categories = [
-  { name: 'Apparel', items: 'T-shirts, polos, hoodies, caps', image: productImages.tshirt, icon: <FaShirt /> },
-  { name: 'Promotional Items', items: 'Mugs, pens, gift boxes, flasks', image: productImages.mug, icon: <FaGift /> },
-  { name: 'Business Essentials', items: 'Business cards, flyers, brochures', image: productImages.cards, icon: <FaBriefcase /> },
-  { name: 'Signage', items: 'Roll-up banners, flex, backdrops', image: productImages.banner, icon: <FaLayerGroup /> },
-  { name: 'Office Branding', items: 'ID cards, lanyards, notebooks', image: productImages.cards, icon: <FaIdCard /> },
-  { name: 'Branding', items: 'Stickers, labels, vinyl wraps', image: productImages.laptop, icon: <FaPalette /> },
+  { name: 'Souvenirs & Stationery', items: 'Customized journals, jotters, notebooks', image: productImages.cards, icon: <FaBriefcase /> },
+  { name: 'Packaging', items: 'Gift boxes, paper bags, five-senses bags', image: productImages.mug, icon: <FaGift /> },
+  { name: 'Apparel & Branding', items: 'T-shirts, face caps, branded wear', image: productImages.tshirt, icon: <FaShirt /> },
+  { name: 'Gifts & Souvenirs', items: 'Personalized bottles, towels, keyholders, resin', image: productImages.laptop, icon: <FaPalette /> },
+  { name: 'Party & Event Packs', items: 'Party gifts, souvenir packs, bulk journals', image: productImages.cards, icon: <FaBoxOpen /> },
+  { name: 'Signage & Branding', items: '3D signage, branded displays', image: productImages.banner, icon: <FaLayerGroup /> },
 ];
 
 const processSteps = [
   { step: '01', title: 'Select Specs', desc: 'Choose your product, dimensions, stock weight, and quantity.' },
-  { step: '02', title: 'Send Artwork', desc: 'Upload print-ready PDF, AI, or PNG files—or request layout help.' },
+  { step: '02', title: 'Send Artwork', desc: 'Upload print-ready PDF, AI, or PNG filesΓÇöor request layout help.' },
   { step: '03', title: 'Proof Approval', desc: 'We send a digital proof for sign-off before anything goes to press.' },
   { step: '04', title: 'In-House Print', desc: 'Produced on calibrated offset, DTF, and large-format presses.' },
-  { step: '05', title: 'Pickup or Dispatch', desc: 'Collect from Lekki Phase 1 or schedule tracked delivery.' },
+  { step: '05', title: 'Pickup or Dispatch', desc: 'Pick up in Ilesa, Osun State or arrange delivery across Nigeria.' },
 ];
 
 const industries = [
@@ -203,11 +201,11 @@ const faqs = [
   },
   {
     q: 'How do bulk discounts work?',
-    a: 'Pricing adjusts automatically by volume: 8% off for 50–99 units, 15% off for 100–249 units, and 22% off for 250+ units.',
+    a: 'Pricing adjusts automatically by volume: 8% off for 50ΓÇô99 units, 15% off for 100ΓÇô249 units, and 22% off for 250+ units.',
   },
   {
     q: 'Where are you located and how does delivery work?',
-    a: 'Our print studio is in Lekki Phase 1, Lagos. You can pick up completed jobs directly or request dispatch riders within Lagos and courier delivery to other states.',
+    a: 'We are based in Ilesa, Osun State, Nigeria. Pick up directly or request delivery to Ibadan and other locations across Nigeria.',
   },
   {
     q: 'Do I see a proof before you print?',
@@ -216,21 +214,21 @@ const faqs = [
 ];
 
 const services = [
-  { title: 'Offset & Digital Printing', desc: 'Calibrated CMYK printing for business cards, flyers, brochures, and catalogues.' },
-  { title: 'Corporate Gifting & Merch', desc: 'Onboarding kits, branded ceramic mugs, hardcover notebooks, and gift boxes.' },
-  { title: 'Apparel & Embroidery', desc: 'DTF, screen printing, and embroidery on heavyweight cotton tees and polos.' },
-  { title: 'Large Format & Signage', desc: 'Roll-up banners, event backdrops, window graphics, and outdoor flex.' },
-  { title: 'Packaging & Labels', desc: 'Custom box sleeves, product labels, tamper seals, and die-cut stickers.' },
-  { title: 'Pre-Press & Design', desc: 'Layout formatting, bleed setup, and brand collateral design by our studio.' },
+  { title: 'Custom Journals & Jotters', desc: 'Personalized A6/A7 journals, notebooks, and bulk souvenir jotters for events and brands.' },
+  { title: 'Gift Boxes & Packaging', desc: 'Branded gift boxes, product boxes, paper bags, and five-senses gift packaging.' },
+  { title: 'Branded Apparel', desc: 'Custom T-shirts and face caps for events, campaigns, teams, and businesses.' },
+  { title: 'Personalized Gifts & Souvenirs', desc: 'Monogrammed towels, bottles, keyholders, resin souvenirs, and party gift items.' },
+  { title: 'Bulk Event & Party Souvenirs', desc: 'Large-quantity souvenir packs for birthdays, retirements, weddings, and corporate events.' },
+  { title: '3D Signage & Brand Displays', desc: '3D signage and branded display pieces for shops, offices, and events.' },
 ];
 
 const portfolio = [
-  { title: 'Corporate Onboarding Pack', type: 'Corporate branding', image: productImages.cards },
-  { title: 'Annual Conference Tees', type: 'Churches', image: productImages.tshirt },
-  { title: 'Cafe Ceramic Mug Run', type: 'Restaurants', image: productImages.mug },
-  { title: 'Exhibition Roll-Up Set', type: 'Campaigns', image: productImages.banner },
-  { title: 'Staff ID & Lanyard Batch', type: 'Schools', image: productImages.cards },
-  { title: 'Device Vinyl Branding', type: 'Apparel', image: productImages.laptop },
+  { title: '1,500 Customized Journals for 60th Birthday & Retirement', type: 'Events', image: productImages.cards },
+  { title: '500 Branded T-Shirts & 500 Caps (Ibadan Delivery)', type: 'Bulk Branding', image: productImages.tshirt },
+  { title: 'Personalized Gift & Souvenir Set', type: 'Gifts', image: productImages.mug },
+  { title: 'Five-Senses Gift Bag & Packaging', type: 'Packaging', image: productImages.banner },
+  { title: 'Resin Jotters & Party Souvenirs', type: 'Souvenirs', image: productImages.cards },
+  { title: 'Branded Monogram Towels & Gift Items', type: 'Gifts', image: productImages.laptop },
 ];
 
 const orderSteps = [
@@ -262,15 +260,14 @@ const getBulkRate = (qty) => {
 function Logo({ onClick }) {
   return (
     <button type="button" className="ph-logo" onClick={onClick} aria-label={`${brand} home`}>
-      <svg className="ph-logo-icon" viewBox="0 0 82 64" fill="none" aria-hidden="true">
-        <path d="M4 16H19C27.5 16 33.5 23 33.5 32C33.5 41 27.5 48 19 48H4V16Z" fill="#D9A441" />
-        <path d="M19 6H44V8.5C37 10.5 34.5 19.5 34.5 32C34.5 44.5 37 53.5 44 55.5V58H19C29.5 55.5 36.5 45.5 36.5 32C36.5 18.5 29.5 8.5 19 6Z" fill="#07142D" />
-        <path d="M38 6H48V28L65 6H77L55.5 31.5L78 58H65.5L48 36.5V58H38V6Z" fill="#07142D" />
-      </svg>
+      <span className="ph-logo-mark" aria-hidden="true">
+        <span className="ph-logo-mark-d">D</span>
+        <span className="ph-logo-mark-k">K</span>
+      </span>
       <span className="ph-logo-wordmark">
-        <strong>DEE’S</strong>
+        <strong>DEE'S</strong>
         <span>
-          KraftPr<i className="ph-logo-i">i</i>nt Hub
+          KraftPr<span className="ph-logo-dot-i">i</span>nt Hub
         </span>
       </span>
     </button>
@@ -423,7 +420,7 @@ function InstantQuoteWizard({ onAddToCart, onNotify }) {
               <span>Included</span>
             </button>
             <button type="button" className={express ? 'active' : ''} onClick={() => setExpress(true)}>
-              <strong>Express 24h Lagos</strong>
+              <strong>Express 24h (select items)</strong>
               <span>+{formatNaira(7500)}</span>
             </button>
           </div>
@@ -436,7 +433,7 @@ function InstantQuoteWizard({ onAddToCart, onNotify }) {
           <div>
             <span>Quote Summary</span>
             <h3>{product.name}</h3>
-            <p>{size} · {material} · {finishing}</p>
+            <p>{size} ┬╖ {material} ┬╖ {finishing}</p>
           </div>
         </div>
 
@@ -464,7 +461,7 @@ function InstantQuoteWizard({ onAddToCart, onNotify }) {
               onAddToCart(product, quantity, {
                 color: product.colors[0],
                 size,
-                material: `${material} · ${finishing}`,
+                material: `${material} ┬╖ ${finishing}`,
                 text: 'Quote specification',
                 fileName: '',
                 total: finalTotal,
@@ -543,7 +540,7 @@ function Configurator({ product, onClose, onAdd, onNotify }) {
         <div className="ph-preview">
           <div className="ph-preview-toolbar">
             <span>Print Position: {position}</span>
-            <span>{color} · {size}</span>
+            <span>{color} ┬╖ {size}</span>
           </div>
           <div className="ph-preview-stage">
             <img src={product.image} alt={product.name} />
@@ -643,7 +640,7 @@ function Configurator({ product, onClose, onAdd, onNotify }) {
             <FaCloudArrowUp />
             <div>
               <strong>{uploading ? 'Uploading to AWS S3...' : fileName || 'Upload Artwork (PDF, AI, SVG, PNG, PSD)'}</strong>
-              <small>300 DPI recommended · Stored on AWS S3 (Max 50MB)</small>
+              <small>300 DPI recommended ┬╖ Stored on AWS S3 (Max 50MB)</small>
             </div>
             <input type="file" onChange={handleFileSelect} />
           </label>
@@ -673,7 +670,7 @@ function Configurator({ product, onClose, onAdd, onNotify }) {
                 onAdd(product, quantity, {
                   color,
                   size,
-                  material: `${material} · ${finish}`,
+                  material: `${material} ┬╖ ${finish}`,
                   text,
                   fileName,
                   artworkKey,
@@ -718,8 +715,8 @@ function CartModal({ cart, onClose, onIncrease, onDecrease, onRemove, onCheckout
           <div className="ph-free-shipping">
             <p>
               {remainingForFree === 0
-                ? 'Free Lagos delivery unlocked'
-                : `Add ${formatNaira(remainingForFree)} more for free Lagos delivery`}
+                ? 'Free delivery threshold reached'
+                : `Add ${formatNaira(remainingForFree)} more to qualify for free delivery`}
             </p>
             <div className="ph-progress-bar"><span style={{ width: `${progressPct}%` }} /></div>
           </div>
@@ -737,7 +734,7 @@ function CartModal({ cart, onClose, onIncrease, onDecrease, onRemove, onCheckout
               <img src={item.product.image} alt={item.product.name} />
               <div>
                 <h3>{item.product.name}</h3>
-                <p>{item.config.color} · {item.config.size} · {item.config.material}</p>
+                <p>{item.config.color} ┬╖ {item.config.size} ┬╖ {item.config.material}</p>
                 <strong>{formatNaira(item.total)}</strong>
               </div>
               <div className="ph-qty">
@@ -774,7 +771,7 @@ function CartModal({ cart, onClose, onIncrease, onDecrease, onRemove, onCheckout
             </div>
           )}
           <div><span>Subtotal</span><strong>{formatNaira(subtotal)}</strong></div>
-          {promoApplied && <div className="ph-discount-line"><span>Promo (DEES10 · 10%)</span><strong>-{formatNaira(promoDiscount)}</strong></div>}
+          {promoApplied && <div className="ph-discount-line"><span>Promo (DEES10 ┬╖ 10%)</span><strong>-{formatNaira(promoDiscount)}</strong></div>}
           <div><span>Delivery</span><strong>{delivery ? formatNaira(delivery) : 'Free'}</strong></div>
           <div><span>Total</span><strong>{formatNaira(afterDiscount + delivery)}</strong></div>
           {cart.length > 0 && (
@@ -811,7 +808,7 @@ function CartModal({ cart, onClose, onIncrease, onDecrease, onRemove, onCheckout
               }
             }}
           >
-            {submitting ? 'Submitting Order...' : 'Checkout with Paystack'}
+            {submitting ? 'Submitting Order...' : 'Place Order / Request Invoice'}
           </button>
         </footer>
       </aside>
@@ -820,7 +817,22 @@ function CartModal({ cart, onClose, onIncrease, onDecrease, onRemove, onCheckout
 }
 
 export default function App() {
-  const [page, setPage] = useState('Home');
+  const [page, setPage] = useState(() => {
+    const hash = window.location.hash.replace('#', '').toLowerCase();
+    const map = {
+      home: 'Home',
+      products: 'Products',
+      'instant-quote': 'Instant Quote',
+      services: 'Services',
+      'corporate-solutions': 'Corporate Solutions',
+      portfolio: 'Portfolio',
+      'track-order': 'Track Order',
+      about: 'About',
+      contact: 'Contact',
+      account: 'Account',
+    };
+    return map[hash] || 'Home';
+  });
   const [query, setQuery] = useState('');
   const [category, setCategory] = useState('All');
   const [sortBy, setSortBy] = useState('featured');
@@ -902,6 +914,8 @@ export default function App() {
   const navigate = (next) => {
     setPage(next);
     setMegaOpen(false);
+    const slug = next.toLowerCase().replace(/\s+/g, '-');
+    window.history.replaceState(null, '', slug === 'home' ? '#home' : `#${slug}`);
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
@@ -957,7 +971,7 @@ export default function App() {
       const order = {
         ref,
         createdAt: res.createdAt || new Date().toISOString(),
-        step: res.stepIndex ?? 0,
+        step: typeof res.stepIndex === 'number' ? res.stepIndex : 0,
         total,
         items,
       };
@@ -1004,7 +1018,9 @@ export default function App() {
     }
   };
 
-  const navItems = ['Home', 'Products', 'Instant Quote', 'Services', 'Corporate Solutions', 'Portfolio', 'Track Order', 'About', 'Contact'];
+
+
+  const navItems = ['Home', 'Products', 'Instant Quote', 'Services', 'Corporate Solutions', 'Track Order', 'About', 'Contact'];
 
   return (
     <div className="ph-app">
@@ -1012,8 +1028,7 @@ export default function App() {
 
       <div className="ph-topbar">
         <div className="ph-topbar-inner">
-          <span>Lekki Phase 1 Studio · Open Mon–Sat, 8:30am – 6:00pm</span>
-          <span>Free Lagos delivery on orders over ₦250,000 · WhatsApp: +234 801 234 5678</span>
+          <span>WhatsApp/Call: +234 814 792 4928 ? Ilesa, Osun State ? Nationwide delivery</span>
         </div>
       </div>
 
@@ -1111,7 +1126,7 @@ export default function App() {
                   <img src={products[0].image} alt={products[0].name} />
                   <div>
                     <strong>{products[0].name}</strong>
-                    <p>From {formatNaira(products[0].price)} · Bulk rates from 50+ units</p>
+                    <p>From {formatNaira(products[0].price)} ┬╖ Bulk rates from 50+ units</p>
                     <button type="button" onClick={() => { setMegaOpen(false); setActiveProduct(products[0]); }}>
                       Customize <FaArrowRight />
                     </button>
@@ -1129,10 +1144,10 @@ export default function App() {
             <section className="ph-hero">
               <div className="ph-hero-inner">
                 <div className="ph-hero-copy">
-                  <span className="ph-eyebrow">Dee’s KraftPrint Hub · Lagos</span>
-                  <h1>Commercial printing &amp; brand merchandise, done properly.</h1>
+                  <span className="ph-eyebrow">Dee's KraftPrint Hub ? Ilesa, Osun State</span>
+                  <h1>Creative print, packaging &amp; gifts that people remember.</h1>
                   <p>
-                    Business cards, branded apparel, corporate mugs, roll-up banners, and packaging printed in-house with proof approval before production.
+                    Custom journals, gift boxes, branded T-shirts, caps, paper bags, and personalized souvenirs made with care and delivered nationwide.
                   </p>
                   <div className="ph-hero-ctas">
                     <button type="button" className="ph-btn-primary" onClick={() => navigate('Products')}>
@@ -1143,11 +1158,9 @@ export default function App() {
                     </button>
                   </div>
                   <div className="ph-hero-notes">
-                    <span>Proof check before press</span>
-                    <span>·</span>
-                    <span>Bulk discounts from 50+ units</span>
-                    <span>·</span>
-                    <span>Lagos &amp; nationwide delivery</span>
+                    <span>Custom names &amp; bulk orders</span>
+                    <span>Gift packaging &amp; souvenirs</span>
+                    <span>Ilesa, Osun &amp; nationwide delivery</span>
                   </div>
                 </div>
 
@@ -1174,10 +1187,10 @@ export default function App() {
 
             <section className="ph-strip">
               {[
-                [<FaPrint key="print" />, 'In-House Production', 'Offset, DTF, sublimation & large format'],
-                [<FaSliders key="proof" />, 'Pre-Press Proofing', 'Digital mockup check before printing'],
-                [<FaCreditCard key="card" />, 'Paystack Checkout', 'Cards, transfers & corporate invoices'],
-                [<FaTruckFast key="truck" />, 'Lekki & Nationwide', 'Same-day Lagos dispatch on ready jobs'],
+                [<FaPrint key="print" />, 'Custom-Made Quality', 'Journals, packaging, apparel & souvenirs'],
+                [<FaSliders key="proof" />, 'Personalized For You', 'Names, logos & designs done to your brief'],
+                [<FaCreditCard key="card" />, 'Bulk Orders Welcome', 'Events, parties, schools & corporate packs'],
+                [<FaTruckFast key="truck" />, 'Ilesa & Nationwide', 'Delivery to Ibadan, Osun & nationwide'],
               ].map(([icon, title, sub]) => (
                 <div key={title} className="ph-strip-item">
                   <span className="ph-strip-icon">{icon}</span>
@@ -1192,8 +1205,8 @@ export default function App() {
             <section className="ph-section">
               <SectionHeader
                 eyebrow="Categories"
-                title="Browse by print category"
-                text="Select a category to view available stock weights, sizes, and turnaround times."
+                title="What we make"
+                text="Pick a category to see the kind of custom work we handle every day."
               />
               <div className="ph-category-grid">
                 {categories.map((item) => (
@@ -1212,7 +1225,7 @@ export default function App() {
               <div className="ph-section-inner">
                 <SectionHeader
                   eyebrow="Popular Items"
-                  title="Frequently ordered print products"
+                  title="Popular custom-made items"
                   text="Click Customize to select material, upload artwork, and calculate bulk pricing."
                 />
                 <div className="ph-products">
@@ -1260,7 +1273,7 @@ export default function App() {
             <section className="ph-section">
               <SectionHeader
                 eyebrow="Who We Print For"
-                title="Built for both single runs and corporate volume"
+                title="Made for personal gifts and bulk orders"
               />
               <div className="ph-industries-grid">
                 {industries.map((ind) => (
@@ -1473,7 +1486,7 @@ export default function App() {
                       onClick={() => { setTrackRef(order.ref); setTrackedOrder(order); setTrackError(''); }}
                     >
                       <strong>{order.ref}</strong>
-                      <span>{formatNaira(order.total)} · {new Date(order.createdAt).toLocaleDateString('en-NG')}</span>
+                      <span>{formatNaira(order.total)} ┬╖ {new Date(order.createdAt).toLocaleDateString('en-NG')}</span>
                     </button>
                   ))}
                 </div>
@@ -1503,7 +1516,7 @@ export default function App() {
                 <div className="ph-track-summary">
                   {trackedOrder.items.map((item) => (
                     <div key={`${item.name}-${item.quantity}`}>
-                      <span>{item.quantity} × {item.name}</span>
+                      <span>{item.quantity} ├ù {item.name}</span>
                       <strong>{formatNaira(item.total)}</strong>
                     </div>
                   ))}
@@ -1516,7 +1529,7 @@ export default function App() {
                     </div>
                   ))}
                 </div>
-                <p className="ph-track-note">Status updates as your job moves through pre-press, production, and dispatch. Need an update? WhatsApp +234 801 234 5678 with your reference.</p>
+                <p className="ph-track-note">Status updates as your job moves through pre-press, production, and dispatch. Need an update? WhatsApp +234 814 792 4928 with your reference.</p>
               </div>
             )}
           </section>
@@ -1526,8 +1539,8 @@ export default function App() {
           <section className="ph-section ph-page ph-about">
             <SectionHeader
               eyebrow="About Us"
-              title="Dee’s KraftPrint Hub"
-              text="Based in Lekki Phase 1, Lagos, we produce commercial print, custom apparel, signage, and corporate merchandise for businesses, events, schools, and individuals."
+              title="Dee's KraftPrint Hub"
+              text="Based in Ilesa, Osun State, Dee's KraftPrint Hub creates creative print, packaging, branded souvenirs, and custom gifts for businesses, events, schools, and individuals across Nigeria."
             />
             <div className="ph-service-grid">
               {[
@@ -1536,7 +1549,7 @@ export default function App() {
                 ['Upfront Pricing', 'Clear unit and bulk rates with no surprise setup charges.'],
                 ['Reliable Deadlines', 'Realistic turnaround windows with 24-hour express options in Lagos.'],
                 ['Durable Stocks', 'Heavyweight card stocks, combed cotton blanks, and laminated vinyls.'],
-                ['Nationwide Courier', 'Studio pickup in Lekki or dispatch to all 36 states.'],
+                ['Nationwide Courier', 'Pickup in Ilesa, Osun State or dispatch nationwide.'],
               ].map(([title, desc]) => (
                 <article key={title}>
                   <span className="ph-service-icon"><FaTag /></span>
@@ -1581,10 +1594,9 @@ export default function App() {
               </form>
               <aside>
                 <h3>Studio Details</h3>
-                <p><FaWhatsapp /> WhatsApp: +234 801 234 5678</p>
-                <p><FaPhone /> Phone: +234 701 555 0199</p>
+                <p><FaWhatsapp /> WhatsApp / Call: +234 814 792 4928</p>
                 <p><FaEnvelope /> hello@kraftprinthub.ng</p>
-                <p><FaLocationDot /> Lekki Phase 1, Lagos, Nigeria</p>
+                <p><FaLocationDot /> Ilesa, Osun State, Nigeria</p>
               </aside>
             </div>
           </section>
@@ -1595,14 +1607,14 @@ export default function App() {
             <SectionHeader eyebrow="Customer Portal" title="Orders, proofs, invoices & saved files" />
             <div className="ph-dashboard-grid">
               {[
-                [<FaTruckFast key="track" />, 'Active Orders', 'Follow jobs from pre-press to delivery'],
-                [<FaRotateRight key="reorder" />, 'Quick Reorder', 'Repeat previous runs with saved specs'],
-                [<FaFileInvoice key="invoice" />, 'Invoices & Receipts', 'Download PDF receipts and proformas'],
-                [<FaCloudArrowUp key="artwork" />, 'Artwork Files', 'Access previously approved print files'],
-                [<FaBell key="proofs" />, 'Proof Approvals', 'Sign off digital mockups before printing'],
-                [<FaCalendarCheck key="bookings" />, 'Studio Consultations', 'Book a call with our print specialists'],
-              ].map(([icon, label, desc]) => (
-                <article key={label}>
+                [<FaTruckFast key="track" />, 'Active Orders', 'Follow jobs from pre-press to delivery', () => navigate('Track Order')],
+                [<FaRotateRight key="reorder" />, 'Quick Reorder', 'Browse catalog to repeat previous runs', () => navigate('Products')],
+                [<FaFileInvoice key="invoice" />, 'Invoices & Receipts', 'Request a formal quote or proforma', () => navigate('Instant Quote')],
+                [<FaCloudArrowUp key="artwork" />, 'Artwork Files', 'Open customizer to upload print files', () => setActiveProduct(products[0])],
+                [<FaBell key="proofs" />, 'Proof Approvals', 'Check order stage and proof status', () => navigate('Track Order')],
+                [<FaCalendarCheck key="bookings" />, 'Studio Consultations', 'Book a call with our print specialists', () => navigate('Contact')],
+              ].map(([icon, label, desc, action]) => (
+                <article key={label} onClick={action} style={{ cursor: 'pointer' }}>
                   <span className="ph-service-icon">{icon}</span>
                   <h3>{label}</h3>
                   <p>{desc}</p>
@@ -1616,8 +1628,8 @@ export default function App() {
       <footer className="ph-footer">
         <div>
           <Logo onClick={() => navigate('Home')} />
-          <p>Commercial printing, corporate branding, promotional merchandise, and pre-press design in Lagos, Nigeria.</p>
-          <p className="ph-footer-copy">© {CURRENT_YEAR} Dee’s KraftPrint Hub. All rights reserved.</p>
+          <p>Creative print, custom packaging, branded souvenirs, and gift items in Ilesa, Osun State, Nigeria. Bulk orders delivered nationwide.</p>
+          <p className="ph-footer-copy">┬⌐ {CURRENT_YEAR} Dee's KraftPrint Hub. All rights reserved.</p>
         </div>
         <div>
           <h3>Navigation</h3>
@@ -1632,22 +1644,22 @@ export default function App() {
         </div>
         <div>
           <h3>Studio &amp; Support</h3>
-          <p>Lekki Phase 1, Lagos</p>
-          <p>+234 801 234 5678</p>
-          <p>hello@kraftprinthub.ng</p>
-          <p>Paystack · Bank Transfer</p>
+          <p>Ilesa, Osun State</p>
+          <p>+234 814 792 4928</p>
+          <p></p>
+          <p>Paystack ┬╖ Bank Transfer</p>
         </div>
       </footer>
 
       <a
-        href="https://wa.me/2348012345678"
+        href="https://wa.me/2348147924928"
         target="_blank"
         rel="noreferrer"
         className="ph-whatsapp-fab"
         aria-label="Chat on WhatsApp"
       >
         <FaWhatsapp />
-        <span>WhatsApp Studio</span>
+        <span>Chat on WhatsApp</span>
       </a>
 
       <nav className="ph-mobile-nav">
